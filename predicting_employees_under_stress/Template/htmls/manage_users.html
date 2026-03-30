@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Manage Employees</h1>
+    <p>View and manage registered employees</p>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>Registered Employees</h2>
+        <a href="/admin_dashboard/" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+    
+    {% if employees %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Age</th>
+                    <th>Registered Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                    <tr>
+                        <td>{{ emp.employee_id }}</td>
+                        <td>{{ emp.user.username }}</td>
+                        <td>{{ emp.user.email }}</td>
+                        <td>{{ emp.department }}</td>
+                        <td>{{ emp.age }}</td>
+                        <td>{{ emp.created_at | date:"Y-m-d" }}</td>
+                        <td>
+                            <form method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="employee_id" value="{{ emp.id }}">
+                                <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No employees registered yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

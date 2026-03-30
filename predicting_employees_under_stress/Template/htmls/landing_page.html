@@ -1,0 +1,784 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}StressPredictor - AI Employee Wellness Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #0f1419;
+        color: #ffffff;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    main {
+        background: #0f1419 !important;
+    }
+
+    .landing-hero {
+        background: linear-gradient(135deg, #1a2332 0%, #0f1419 50%, #1a2f3f 100%);
+        background-image: 
+            linear-gradient(135deg, rgba(26, 35, 50, 0.95) 0%, rgba(15, 20, 25, 0.95) 50%, rgba(26, 47, 63, 0.95) 100%),
+            url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23ff6b35;stop-opacity:0.1"/><stop offset="100%" style="stop-color:%2304d9c4;stop-opacity:0.05"/></linearGradient></defs><path d="M0,300 Q300,200 600,300 T1200,300 L1200,600 L0,600 Z" fill="url(%23grad)"/><path d="M0,350 Q300,250 600,350 T1200,350 L1200,600 L0,600 Z" fill="%23ff6b35" opacity="0.05"/></svg>');
+        background-size: cover;
+        background-position: center;
+        color: white;
+        padding: 4rem 2rem 5rem 2rem;
+        border-radius: 0;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+        min-height: 500px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .landing-hero::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -200px;
+        width: 700px;
+        height: 700px;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .landing-hero::after {
+        content: '';
+        position: absolute;
+        bottom: -200px;
+        left: 10%;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, rgba(4, 217, 196, 0.08) 0%, transparent 70%);
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 10;
+        max-width: 600px;
+        flex: 1;
+    }
+
+    .hero-graphics {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        margin-right: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+        .landing-hero {
+            flex-direction: column;
+            text-align: center;
+        }
+        .hero-graphics {
+            display: none;
+        }
+    }
+
+    .hero-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 1.125rem;
+        color: #04d9c4;
+    }
+
+    .hero-title i {
+        color: #ff6b35;
+        font-size: 28px;
+    }
+
+    .landing-hero h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        letter-spacing: -0.02em;
+        background: linear-gradient(135deg, #ffffff 0%, #c5f0e8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .landing-hero .subtitle {
+        font-size: 1.125rem;
+        color: #a9b5c4;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .landing-hero h1 {
+            font-size: 2rem;
+        }
+    }
+
+    .hero-taglines {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+    }
+
+    .tagline {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 107, 53, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 24px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .tagline:hover {
+        background: rgba(255, 107, 53, 0.15);
+        border-color: rgba(255, 107, 53, 0.5);
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+    }
+
+    .stats-section {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #1a2f47 0%, #0d1b2a 100%);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(4, 217, 196, 0.08);
+        border: 1px solid rgba(4, 217, 196, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: -50%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%);
+        z-index: 0;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        background: linear-gradient(135deg, #1f3a55 0%, #132235 100%);
+        box-shadow: 0 12px 48px rgba(4, 217, 196, 0.15);
+        border-color: rgba(4, 217, 196, 0.25);
+    }
+
+    .stat-card-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #7a8a9a;
+        text-transform: uppercase;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        letter-spacing: 0.05em;
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #04d9c4 0%, #00b8a9 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card.accent-orange .stat-value {
+        background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-card.accent-gold .stat-value {
+        background: linear-gradient(135deg, #ffc400 0%, #ffb000 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .stat-desc {
+        color: #8a95a6;
+        font-size: 0.875rem;
+    }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .feature-card {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.5) 0%, rgba(13, 27, 42, 0.5) 100%);
+        padding: 2rem;
+        border-radius: 12px;
+        border: 1px solid rgba(4, 217, 196, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+        background: linear-gradient(135deg, rgba(31, 58, 85, 0.7) 0%, rgba(19, 34, 53, 0.7) 100%);
+        border-color: rgba(4, 217, 196, 0.3);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 48px rgba(4, 217, 196, 0.15);
+    }
+
+    .feature-card h4 {
+        color: #ffffff;
+        margin-bottom: 1rem;
+        font-weight: 700;
+    }
+
+    .feature-card p {
+        color: #8a95a6;
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    .feature-icon {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.2) 0%, rgba(4, 217, 196, 0.2) 100%);
+        border: 1px solid rgba(4, 217, 196, 0.3);
+        color: #04d9c4;
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.4) 0%, rgba(4, 217, 196, 0.4) 100%);
+        border-color: rgba(4, 217, 196, 0.6);
+        transform: scale(1.1);
+    }
+
+    .quick-start {
+        background: linear-gradient(135deg, #1a2f47 0%, #0d1b2a 100%);
+        background-image: 
+            linear-gradient(135deg, rgba(26, 47, 71, 0.8) 0%, rgba(13, 27, 42, 0.8) 100%),
+            url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400"><defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23ff6b35;stop-opacity:0.08"/><stop offset="100%" style="stop-color:%2304d9c4;stop-opacity:0.08"/></linearGradient></defs><path d="M0,200 Q300,100 600,200 T1200,200 L1200,400 L0,400 Z" fill="url(%23grad)"/></svg>');
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .quick-start::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        right: -100px;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.1) 0%, transparent 70%);
+        z-index: 1;
+    }
+
+    .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 2rem;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .step-number {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: white;
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+    }
+
+    .step h4 {
+        margin-bottom: 0.5rem;
+        font-weight: 700;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-top: 2rem;
+    }
+
+    .privacy-section {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.4) 0%, rgba(13, 27, 42, 0.4) 100%);
+        border-left: 4px solid #04d9c4;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(4, 217, 196, 0.15);
+        backdrop-filter: blur(10px);
+    }
+
+    .privacy-section h3 {
+        color: #04d9c4;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .privacy-section h3 i {
+        color: #04d9c4;
+    }
+
+    .privacy-section ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .privacy-section li {
+        color: #a9b5c4;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        padding-left: 1.25rem;
+        position: relative;
+    }
+
+    .privacy-section li::before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        color: #04d9c4;
+        font-weight: bold;
+    }
+
+    .tech-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1.5rem;
+        text-align: center;
+    }
+
+    .tech-item {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.5) 0%, rgba(13, 27, 42, 0.5) 100%);
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(4, 217, 196, 0.1);
+    }
+
+    .tech-item:hover {
+        transform: translateY(-4px);
+        background: linear-gradient(135deg, rgba(31, 58, 85, 0.7) 0%, rgba(19, 34, 53, 0.7) 100%);
+        border-color: rgba(4, 217, 196, 0.3);
+        box-shadow: 0 12px 48px rgba(4, 217, 196, 0.15);
+    }
+
+    .tech-item i {
+        font-size: 2.5rem;
+        margin-bottom: 0.75rem;
+        color: #04d9c4;
+    }
+
+    .tech-item h5 {
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+        color: #ffffff;
+    }
+
+    .tech-item p {
+        font-size: 0.75rem;
+        color: #7a8a9a;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        margin-bottom: 2rem;
+        color: #ffffff;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(4, 217, 196, 0.2);
+    }
+
+    .btn-hero {
+        background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+        color: white;
+        padding: 0.75rem 1.75rem;
+        border-radius: 8px;
+        font-weight: 700;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+    }
+
+    .btn-hero:hover {
+        background: linear-gradient(135deg, #ff7a4d 0%, #ff9c54 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn-hero-secondary {
+        background: transparent;
+        color: #04d9c4;
+        border: 1.5px solid rgba(4, 217, 196, 0.4);
+        padding: 0.75rem 1.75rem;
+        border-radius: 8px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-hero-secondary:hover {
+        background: rgba(4, 217, 196, 0.1);
+        border-color: rgba(4, 217, 196, 0.8);
+    }
+
+    .section-card {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.4) 0%, rgba(13, 27, 42, 0.4) 100%);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        margin-bottom: 2rem;
+        border: 1px solid rgba(4, 217, 196, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .section-header {
+        background: linear-gradient(90deg, rgba(255, 107, 53, 0.2) 0%, rgba(4, 217, 196, 0.2) 100%);
+        border-bottom: 1px solid rgba(4, 217, 196, 0.2);
+        color: white;
+        padding: 1.5rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .section-header i {
+        font-size: 1.25rem;
+        color: #ff6b35;
+    }
+
+    .section-card > div {
+        color: #a9b5c4;
+    }
+
+    .section-card a {
+        color: #04d9c4;
+    }
+
+    .section-card a:hover {
+        color: #00d4b6;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="landing-hero">
+    <div class="hero-content">
+        <div class="hero-title">
+            <i class="fas fa-heartbeat" style="color: #f87171;"></i>
+            <span>StressPredictor</span>
+        </div>
+        <h1>AI-Powered Employee Mental Health Analysis</h1>
+        
+        <div class="hero-taglines">
+            <span class="tagline">
+                <i class="fas fa-lock"></i> 100% Anonymous
+            </span>
+            <span class="tagline">
+                <i class="fas fa-shield-alt"></i> No Registration
+            </span>
+            <span class="tagline">
+                <i class="fas fa-brain"></i> ML Powered
+            </span>
+        </div>
+
+        <div class="hero-actions">
+            <a href="{% url 'submit_details' %}" class="btn-hero">
+                <i class="fas fa-play-circle"></i> Start Analysis
+            </a>
+            <a href="{% url 'view_all_records' %}" class="btn-hero-secondary">
+                <i class="fas fa-chart-bar"></i> View Dashboard
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Grid -->
+<section class="stats-section">
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <div class="stat-label">
+                <i class="fas fa-check-circle"></i> Model Performance
+            </div>
+            <div class="stat-value">91.4%</div>
+            <div class="stat-desc">Ensemble accuracy</div>
+        </div>
+    </div>
+
+    <div class="stat-card accent-orange">
+        <div class="stat-card-content">
+            <div class="stat-label">
+                <i class="fas fa-cube"></i> Analysis Factors
+            </div>
+            <div class="stat-value">18+</div>
+            <div class="stat-desc">Employee wellness parameters</div>
+        </div>
+    </div>
+
+    <div class="stat-card accent-gold">
+        <div class="stat-card-content">
+            <div class="stat-label">
+                <i class="fas fa-brain"></i> ML Algorithm
+            </div>
+            <div class="stat-value">Ensemble</div>
+            <div class="stat-desc">Voting classifier system</div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<h2 class="section-title">Key Features</h2>
+<section class="feature-grid">
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-ban"></i>
+        </div>
+        <h4>No Registration</h4>
+        <p>Completely anonymous access - no account needed. Submit your data with an auto-generated ID.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-zap"></i>
+        </div>
+        <h4>Instant Predictions</h4>
+        <p>Get real-time AI analysis powered by ensemble machine learning algorithms.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-file-pdf"></i>
+        </div>
+        <h4>PDF Reports</h4>
+        <p>Download personalized PDF reports with detailed analysis and recommendations.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-chart-pie"></i>
+        </div>
+        <h4>Analytics Dashboard</h4>
+        <p>View all predictions, trends, and aggregated analytics across the organization.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <h4>Privacy First</h4>
+        <p>Your data is never stored with personal identifiers. Complete anonymity guaranteed.</p>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">
+            <i class="fas fa-lock"></i>
+        </div>
+        <h4>Secure by Default</h4>
+        <p>Enterprise-grade security with full compliance to data protection standards.</p>
+    </div>
+</section>
+
+<!-- Quick Start -->
+<section class="quick-start section-card">
+    <h2 style="color: white; margin-bottom: 2rem; font-size: 1.75rem;">Quick Start Guide</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h4>Fill Details</h4>
+            <p style="font-size: 0.875rem;">Share 18+ work-related factors</p>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <h4>AI Analysis</h4>
+            <p style="font-size: 0.875rem;">Ensemble model predicts stress</p>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <h4>Get Results</h4>
+            <p style="font-size: 0.875rem;">Download personalized report</p>
+        </div>
+    </div>
+    <div class="action-buttons">
+        <a href="{% url 'submit_details' %}" class="btn-hero">
+            <i class="fas fa-arrow-right"></i> Start Now
+        </a>
+    </div>
+</section>
+
+<!-- Action Cards -->
+<div class="row" style="margin-bottom: 2rem; margin-top: 2rem;">
+    <div class="col-md-6">
+        <div class="section-card">
+            <div class="section-header">
+                <i class="fas fa-edit"></i> Submit Analysis
+            </div>
+            <div style="padding: 2rem;">
+                <p style="margin-bottom: 1.5rem; color: #a9b5c4;">Fill out the comprehensive form with your employee details and get instant stress predictions with AI-powered recommendations.</p>
+                <a href="{% url 'submit_details' %}" class="btn-hero">
+                    <i class="fas fa-arrow-right"></i> Go to Form
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="section-card">
+            <div class="section-header">
+                <i class="fas fa-chart-bar"></i> View Analytics
+            </div>
+            <div style="padding: 2rem;">
+                <p style="margin-bottom: 1.5rem; color: #a9b5c4;">Access the comprehensive analytics dashboard with all submissions, trends, insights, and download reports in PDF format.</p>
+                <a href="{% url 'view_all_records' %}" class="btn-hero">
+                    <i class="fas fa-eye"></i> View Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy -->
+<section class="privacy-section">
+    <h3>
+        <i class="fas fa-shield-alt"></i> Privacy & Security
+    </h3>
+    <ul>
+        <li>No personal information stored</li>
+        <li>All submissions are completely anonymous</li>
+        <li>Data used only for stress prediction</li>
+        <li>Auto-generated employee IDs</li>
+        <li>Open source - no hidden tracking</li>
+        <li>GDPR compliant data handling</li>
+    </ul>
+</section>
+
+<!-- Technology Stack -->
+<h2 class="section-title">Technology Stack</h2>
+<section class="tech-grid">
+    <div class="tech-item">
+        <i class="fas fa-server" style="color: #04d9c4;"></i>
+        <h5>Django</h5>
+        <p>Backend Framework</p>
+    </div>
+    <div class="tech-item">
+        <i class="fas fa-database" style="color: #04d9c4;"></i>
+        <h5>SQLite3</h5>
+        <p>Database</p>
+    </div>
+    <div class="tech-item">
+        <i class="fas fa-brain" style="color: #ff6b35;"></i>
+        <h5>XGBoost</h5>
+        <p>ML Model</p>
+    </div>
+    <div class="tech-item">
+        <i class="fas fa-palette" style="color: #ffc400;"></i>
+        <h5>Bootstrap</h5>
+        <p>Frontend</p>
+    </div>
+</section>
+
+<!-- Optional Login Section -->
+<section class="section-card" style="margin-top: 2rem;">
+    <div class="section-header">
+        <i class="fas fa-lock"></i> Access Your Account
+    </div>
+    <div style="padding: 2rem;">
+        <div style="display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+            <p style="color: #a9b5c4; max-width: 500px; text-align: center;">
+                <strong style="color: #ffffff;">Prefer to use our traditional portal?</strong> Register and login with credentials for a personalized dashboard and historical tracking.
+            </p>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                <a href="{% url 'employee_register' %}" class="btn-hero">
+                    <i class="fas fa-user-plus"></i> Register
+                </a>
+                <a href="{% url 'employee_login' %}" class="btn-hero-secondary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a href="{% url 'service_provider_login' %}" class="btn-hero" style="background: linear-gradient(135deg, #04d9c4 0%, #04b39f 100%); box-shadow: 0 8px 24px rgba(4, 217, 196, 0.3);">
+                    <i class="fas fa-user-shield"></i> Admin
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

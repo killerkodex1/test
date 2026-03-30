@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - Detailed Insights{% endblock %}
+
+{% block content %}
+<style>
+    .analytics-header {
+        background: linear-gradient(135deg, #04d9c4 0%, #ff6b35 100%);
+        color: #0f1419;
+        padding: 3rem 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 12px 32px rgba(4, 217, 196, 0.3);
+    }
+
+    .analytics-header h1 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .analytics-header p {
+        font-size: 1.1rem;
+        opacity: 0.95;
+    }
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .metric-card {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        transition: all 0.3s ease;
+        border-top: 4px solid transparent;
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(4, 217, 196, 0.3);
+        border-color: rgba(4, 217, 196, 0.5);
+    }
+
+    .metric-card.green {
+        border-top-color: #10b981;
+    }
+
+    .metric-card.red {
+        border-top-color: #ef4444;
+    }
+
+    .metric-card.blue {
+        border-top-color: #3b82f6;
+    }
+
+    .metric-card label {
+        font-size: 0.85rem;
+        color: #a9b5c4;
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.75rem;
+        display: block;
+    }
+
+    .metric-card .big-number {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #04d9c4, #ff6b35);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-card .percentage {
+        font-size: 1.1rem;
+        color: #a9b5c4;
+        font-weight: 600;
+    }
+
+    .stress-comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .stress-box {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        text-align: center;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .stress-box:hover {
+        box-shadow: 0 12px 32px rgba(4, 217, 196, 0.3);
+    }
+
+    .stress-box.low {
+        border-top: 4px solid #10b981;
+    }
+
+    .stress-box.high {
+        border-top: 4px solid #ef4444;
+    }
+
+    .stress-box h3 {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: #a9b5c4;
+    }
+
+    .stress-box .count {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+    }
+
+    .stress-box.low .count {
+        color: #10b981;
+    }
+
+    .stress-box.high .count {
+        color: #ef4444;
+    }
+
+    .key-metrics {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%);
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .key-metrics h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #04d9c4;
+    }
+
+    .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .metric-item {
+        padding: 1.5rem;
+        background: rgba(4, 217, 196, 0.08);
+        border-radius: 8px;
+        border-left: 4px solid #04d9c4;
+        border: 1px solid rgba(4, 217, 196, 0.2);
+    }
+
+    .metric-item label {
+        display: block;
+        font-size: 0.8rem;
+        color: #a9b5c4;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .metric-item .value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #04d9c4;
+    }
+
+    .quick-actions {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 2rem;
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .action-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .action-btn-primary {
+        background: linear-gradient(135deg, #04d9c4, #ff6b35);
+        color: #0f1419;
+    }
+
+    .action-btn-success {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .stress-comparison {
+            grid-template-columns: 1fr;
+        }
+
+        .analytics-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .analytics-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+    }
+</style>
+
+<div class="analytics-header">
+    <h1>📊 Analytics Dashboard</h1>
+    <p>Comprehensive System Analytics & Insights</p>
+</div>
+
+<!-- KEY METRICS -->
+<div class="analytics-grid">
+    <div class="metric-card blue">
+        <label>Total Predictions</label>
+        <div class="big-number">{{ total_predictions }}</div>
+        <div class="percentage">All-time predictions</div>
+    </div>
+
+    <div class="metric-card green">
+        <label>Low Stress Avg</label>
+        <div class="big-number">{{ low_stress }}</div>
+        <div class="percentage">{{ low_stress_percentage | floatformat:1 }}% of total</div>
+    </div>
+
+    <div class="metric-card red">
+        <label>High Stress Avg</label>
+        <div class="big-number">{{ more_stress }}</div>
+        <div class="percentage">{{ more_stress_percentage | floatformat:1 }}% of total</div>
+    </div>
+
+    <div class="metric-card">
+        <label>Average Confidence</label>
+        <div class="big-number">{{ avg_confidence | floatformat:2 }}</div>
+        <div class="percentage">Model accuracy score</div>
+    </div>
+</div>
+
+<!-- STRESS LEVEL DISTRIBUTION -->
+<div class="stress-comparison">
+    <div class="stress-box low">
+        <h3>✅ Low Stress</h3>
+        <div class="count">{{ low_stress }}</div>
+        <p style="color: #a9b5c4; font-size: 1.1rem; margin: 0;">
+            <strong>{{ low_stress_percentage | floatformat:1 }}%</strong> of all predictions
+        </p>
+        <p style="color: #10b981; font-weight: 600; margin-top: 1rem;">
+            ↑ Healthy stress levels
+        </p>
+    </div>
+
+    <div class="stress-box high">
+        <h3>⚠️ High Stress</h3>
+        <div class="count">{{ more_stress }}</div>
+        <p style="color: #a9b5c4; font-size: 1.1rem; margin: 0;">
+            <strong>{{ more_stress_percentage | floatformat:1 }}%</strong> of all predictions
+        </p>
+        <p style="color: #ef4444; font-weight: 600; margin-top: 1rem;">
+            ↑ Elevated stress levels
+        </p>
+    </div>
+</div>
+
+<!-- DETAILED METRICS -->
+<div class="key-metrics">
+    <h2>📈 Detailed Metrics</h2>
+    <div class="metrics-grid">
+        <div class="metric-item">
+            <label>Total Predictions Made</label>
+            <div class="value">{{ total_predictions }}</div>
+        </div>
+        <div class="metric-item">
+            <label>Average Confidence Score</label>
+            <div class="value">{{ avg_confidence | floatformat:3 }}</div>
+        </div>
+        <div class="metric-item">
+            <label>Low Stress Percentage</label>
+            <div class="value">{{ low_stress_percentage | floatformat:2 }}%</div>
+        </div>
+        <div class="metric-item">
+            <label>High Stress Percentage</label>
+            <div class="value">{{ more_stress_percentage | floatformat:2 }}%</div>
+        </div>
+    </div>
+</div>
+
+<!-- INFO CARD -->
+<div style="background: linear-gradient(135deg, #fef3c7 0%, #fcd34d 100%); border-left: 4px solid #f59e0b; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+    <h3 style="color: #92400e; margin-top: 0; margin-bottom: 0.5rem;">
+        <i class="fas fa-info-circle"></i> Data Summary
+    </h3>
+    <p style="color: #b45309; margin: 0;">
+        The analytics dashboard displays comprehensive insights about employee stress prediction patterns, confidence scores, and distribution across the entire system.
+    </p>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="quick-actions">
+    <a href="/admin_dashboard/" class="action-btn action-btn-primary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+    <a href="/export_results/" class="action-btn action-btn-success">
+        <i class="fas fa-download"></i> Export Results
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+web: gunicorn predicting_employees_under_stress.wsgi --log-file -
+release: python manage.py migrate

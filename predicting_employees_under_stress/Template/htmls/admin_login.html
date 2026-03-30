@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - StressPredictor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f1419 0%, #1a2f47 50%, #0d1b2a 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(4, 217, 196, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 107, 53, 0.06) 0%, transparent 50%);
+            z-index: 0;
+        }
+
+        .login-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 450px;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: linear-gradient(135deg, rgba(26, 47, 71, 0.9) 0%, rgba(13, 27, 42, 0.9) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(4, 217, 196, 0.2);
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, rgba(4, 217, 196, 0.15) 0%, rgba(255, 107, 53, 0.15) 100%);
+            border-bottom: 1px solid rgba(4, 217, 196, 0.2);
+            color: white;
+            padding: 3rem 2.5rem;
+            text-align: center;
+        }
+
+        .login-header-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, rgba(4, 217, 196, 0.2) 0%, rgba(255, 107, 53, 0.2) 100%);
+            border: 1px solid rgba(4, 217, 196, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+            color: #04d9c4;
+        }
+
+        .login-header h1 {
+            font-size: 1.875rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #04d9c4 0%, #ff6b35 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-header p {
+            font-size: 0.95rem;
+            color: #8a95a6;
+        }
+
+        .login-body {
+            padding: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #a9b5c4;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 1px solid rgba(4, 217, 196, 0.2);
+            border-radius: 8px;
+            background: rgba(15, 20, 25, 0.6);
+            color: #ffffff;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(4, 217, 196, 0.6);
+            background: rgba(15, 20, 25, 0.8);
+            box-shadow: 
+                0 0 0 3px rgba(4, 217, 196, 0.1),
+                inset 0 0 8px rgba(4, 217, 196, 0.05);
+        }
+
+        .form-group input::placeholder {
+            color: #5a6a7a;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .remember-forgot a {
+            color: #04d9c4;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .remember-forgot a:hover {
+            color: #04e5d5;
+        }
+
+        .remember-forgot label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            margin-bottom: 0;
+            color: #8a95a6;
+            font-weight: 500;
+        }
+
+        .remember-forgot input[type="checkbox"] {
+            width: auto;
+            border: none;
+            accent-color: #04d9c4;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #ff7a4d 0%, #ff9c54 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login i {
+            font-size: 1.1rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-left: 4px solid rgba(239, 68, 68, 0.8);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #86efac;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-left: 4px solid rgba(16, 185, 129, 0.8);
+        }
+
+        .alert i {
+            font-size: 1.2rem;
+        }
+
+        .credentials-info {
+            background: linear-gradient(135deg, rgba(4, 217, 196, 0.15) 0%, rgba(4, 217, 196, 0.05) 100%);
+            border: 1px solid rgba(4, 217, 196, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: #a9b5c4;
+        }
+
+        .credentials-info strong {
+            color: #04d9c4;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .credentials-info p {
+            margin: 0.25rem 0;
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                border-radius: 12px;
+            }
+
+            .login-header {
+                padding: 2rem;
+            }
+
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .login-body {
+                padding: 1.5rem;
+            }
+
+            .login-footer {
+                padding: 1rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="login-header-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h1>Admin Portal</h1>
+                <p>Management Dashboard Login</p>
+            </div>
+
+            <!-- Body -->
+            <div class="login-body">
+                <!-- Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}error{% endif %}">
+                            <i class="fas fa-{% if message.tags %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Credentials Info -->
+                <div class="credentials-info">
+                    <strong><i class="fas fa-info-circle"></i> Demo Credentials</strong>
+                    <p><strong>Username:</strong> Admin</p>
+                    <p><strong>Password:</strong> Admin</p>
+                </div>
+
+                <!-- Login Form -->
+                <form method="POST" action="{% url 'service_provider_login' %}">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="fas fa-user" style="color: #04d9c4; margin-right: 0.5rem;"></i>Username
+                        </label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            name="username"
+                            placeholder="Enter your admin username"
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock" style="color: #04d9c4; margin-right: 0.5rem;"></i>Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password"
+                            placeholder="Enter your admin password"
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+
+                    <div class="remember-forgot">
+                        <label>
+                            <input type="checkbox" name="remember"> Remember me
+                        </label>
+                        <a href="#">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Login as Admin
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Optional: Remove messages after 5 seconds
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateY(-10px)';
+                alert.style.transition = 'all 0.3s ease';
+                setTimeout(() => alert.remove(), 300);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

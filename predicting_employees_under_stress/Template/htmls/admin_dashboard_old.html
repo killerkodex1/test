@@ -1,0 +1,1206 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Overview - Admin Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* ==================== RESET & VARIABLES ==================== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --slate-50: #f8fafc;
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-400: #94a3b8;
+        --slate-500: #64748b;
+        --slate-600: #475569;
+        --slate-800: #1e293b;
+        --slate-900: #0f172a;
+        --indigo-50: #eef2ff;
+        --indigo-100: #e0e7ff;
+        --indigo-500: #6366f1;
+        --indigo-600: #4f46e5;
+        --indigo-700: #4338ca;
+        --emerald-50: #f0fdf4;
+        --emerald-100: #dcfce7;
+        --emerald-600: #16a34a;
+        --emerald-700: #15803d;
+        --emerald-700-dark: #1b4d2b;
+        --emerald-800: #166534;
+        --rose-50: #fff7ed;
+        --rose-100: #fee2e2;
+        --rose-600: #e11d48;
+        --rose-700: #be123c;
+        --sky-100: #e0f2fe;
+    }
+
+    /* ==================== LAYOUT ==================== */
+    main {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    .dashboard-wrapper {
+        display: flex;
+        flex: 1;
+        background: var(--slate-50);
+    }
+
+    .dashboard-sidebar {
+        width: 256px;
+        background: white;
+        border-right: 1px solid var(--slate-200);
+        padding-top: 2rem;
+        position: fixed;
+        left: 0;
+        top: 60px;
+        height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        z-index: 900;
+    }
+
+    .dashboard-main {
+        margin-left: 256px;
+        flex: 1;
+        padding: 2rem;
+    }
+
+    /* ==================== SIDEBAR HEADER ==================== */
+    .sidebar-logo {
+        padding: 0 1rem 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .sidebar-logo-icon {
+        width: 32px;
+        height: 32px;
+        background: #4f46e5;
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+
+    .sidebar-logo-text {
+        font-weight: 700;
+        color: var(--slate-800);
+        font-size: 0.95rem;
+    }
+
+    /* ==================== SIDEBAR MENU ==================== */
+    .sidebar-menu {
+        padding: 1rem;
+        flex: 1;
+    }
+
+    .menu-section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--slate-400);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0 0.75rem;
+        margin-bottom: 1rem;
+        margin-top: 1rem;
+    }
+
+    .menu-section-label:first-child {
+        margin-top: 0;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .sidebar-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem;
+        background: none;
+        border: none;
+        color: var(--slate-600);
+        font-weight: 500;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .sidebar-nav-btn:hover {
+        background: var(--slate-50);
+        color: var(--slate-800);
+    }
+
+    .sidebar-nav-btn.active {
+        background: var(--indigo-50);
+        color: var(--indigo-600);
+    }
+
+    .sidebar-nav-btn i {
+        width: 18px;
+        text-align: center;
+    }
+
+    /* ==================== SIDEBAR BOTTOM ==================== */
+    .sidebar-bottom {
+        padding: 1rem;
+        border-top: 1px solid var(--slate-100);
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .content-section {
+        display: none;
+        animation: fadeIn 0.3s ease-in;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .content-header {
+        margin-bottom: 2rem;
+    }
+
+    .content-header h2 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--slate-800);
+        margin-bottom: 0.5rem;
+    }
+
+    .content-header p {
+        color: var(--slate-500);
+        font-size: 0.95rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--indigo-600);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-action:hover {
+        background: var(--indigo-700);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+
+    /* ==================== STAT CARDS ==================== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--slate-100);
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-color: var(--slate-200);
+    }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.blue {
+        background: var(--indigo-50);
+        color: var(--indigo-600);
+    }
+
+    .stat-icon.green {
+        background: var(--emerald-50);
+        color: var(--emerald-600);
+    }
+
+    .stat-icon.rose {
+        background: var(--rose-50);
+        color: var(--rose-600);
+    }
+
+    .stat-content h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-content .value {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--slate-800);
+    }
+
+    /* ==================== GRADIENT CARDS ==================== */
+    .gradient-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2rem;
+        color: white;
+    }
+
+    .gradient-card.emerald {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: var(--emerald-900);
+    }
+
+    .gradient-card.rose {
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        color: var(--rose-900);
+    }
+
+    .gradient-card-icon {
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        opacity: 0.1;
+        font-size: 8rem;
+    }
+
+    .gradient-card h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .gradient-card .big-number {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .gradient-card p {
+        font-size: 1rem;
+        font-weight: 500;
+        opacity: 0.95;
+    }
+
+    .distribution-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* ==================== TABLE ==================== */
+    .table-card {
+        background: white;
+        border-radius: 1rem;
+        border: 1px solid var(--slate-100);
+        overflow: hidden;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .table-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-header h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--slate-800);
+    }
+
+    .table-header-action {
+        color: var(--indigo-600);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .table-header-action:hover {
+        text-decoration: underline;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    thead {
+        background: var(--slate-50);
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--slate-500);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    td {
+        padding: 1rem;
+        border-top: 1px solid var(--slate-100);
+        color: var(--slate-600);
+    }
+
+    tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+        background: var(--slate-50);
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .badge.low {
+        background: var(--emerald-100);
+        color: var(--emerald-700);
+    }
+
+    .badge.high {
+        background: var(--rose-100);
+        color: var(--rose-700);
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 768px) {
+        .dashboard-sidebar {
+            position: fixed;
+            left: -256px;
+            transition: left 0.3s ease;
+            width: 256px;
+            height: calc(100vh - 60px);
+        }
+
+        .dashboard-sidebar.mobile-open {
+            left: 0;
+        }
+
+        .dashboard-main {
+            margin-left: 0;
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .content-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .distribution-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Dashboard Layout -->
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fas fa-activity"></i>
+            </div>
+            <div class="sidebar-logo-text">Wellness<br>Predictor</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-section-label">Menu</div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-nav-btn active" onclick="switchTab('dashboard', event)">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="sidebar-nav-btn" onclick="switchTab('employees', event)">
+                    <i class="fas fa-users"></i>
+                    <span>Employees</span>
+                </button>
+                <button class="sidebar-nav-btn" onclick="switchTab('training', event)">
+                    <i class="fas fa-brain"></i>
+                    <span>Model Training</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="sidebar-nav-btn">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+            <button class="sidebar-nav-btn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+<style>
+    /* ==================== DASHBOARD LAYOUT ==================== */
+    .dashboard-container {
+        display: flex;
+        min-height: 100vh;
+        background: #f8f9fa;
+    }
+
+    /* ==================== SIDEBAR ==================== */
+    .sidebar {
+        width: 280px;
+        background: white;
+        border-right: 1px solid var(--light-gray);
+        padding: 2rem 0;
+        box-shadow: var(--shadow-sm);
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 999;
+        margin-top: 60px;
+    }
+
+    .sidebar-header {
+        padding: 0 1.5rem 1.5rem;
+        border-bottom: 1px solid var(--light-gray);
+    }
+
+    .sidebar-header .title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+
+    .sidebar-nav {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-section {
+        padding: 1.5rem 0;
+        border-bottom: 1px solid var(--light-gray);
+    }
+
+    .sidebar-section:last-child {
+        border-bottom: none;
+    }
+
+    .sidebar-section-title {
+        padding: 0 1.5rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+
+    .sidebar-nav-item {
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .sidebar-nav-item:hover {
+        background: var(--light);
+        color: var(--primary);
+        padding-left: 2rem;
+    }
+
+    .sidebar-nav-item.active {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        color: var(--primary);
+        border-left: 3px solid var(--primary);
+        padding-left: calc(1.5rem - 3px);
+    }
+
+    .sidebar-nav-item i {
+        width: 20px;
+        font-size: 1rem;
+    }
+
+    /* Calendar Widget */
+    .calendar-widget {
+        margin: 2rem 1.5rem;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        border-radius: 12px;
+        padding: 1.5rem;
+        color: white;
+        text-align: center;
+    }
+
+    .calendar-widget .month-year {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        opacity: 0.9;
+    }
+
+    .calendar-widget .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .calendar-widget .day {
+        padding: 0.5rem;
+        font-size: 0.8rem;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .calendar-widget .day:hover,
+    .calendar-widget .day.today {
+        background: white;
+        color: var(--primary);
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .main-content {
+        margin-left: 280px;
+        flex: 1;
+        padding: 2rem;
+        overflow-y: auto;
+    }
+
+    /* ==================== HEADER ==================== */
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 2rem;
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: var(--shadow-md);
+    }
+
+    .dashboard-header-left h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+    }
+
+    .dashboard-header-left p {
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .dashboard-header-right {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .date-range-btn, .filter-btn, .sort-btn {
+        padding: 0.75rem 1.5rem;
+        border: 1px solid var(--light-gray);
+        border-radius: 8px;
+        background: white;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .date-range-btn:hover, .filter-btn:hover, .sort-btn:hover {
+        background: var(--light);
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    /* ==================== STATS GRID ==================== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card-pro {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+        border-top: 4px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card-pro:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-card-pro.blue {
+        border-top-color: #667eea;
+    }
+
+    .stat-card-pro.green {
+        border-top-color: #10b981;
+    }
+
+    .stat-card-pro.orange {
+        border-top-color: #f59e0b;
+    }
+
+    .stat-card-pro.purple {
+        border-top-color: #a855f7;
+    }
+
+    .stat-card-pro::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle, rgba(102, 126, 234, 0.1), transparent);
+        border-radius: 50%;
+        transform: translate(30px, -30px);
+    }
+
+    .stat-card-pro-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .stat-card-pro label {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .stat-card-pro .value {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-card-pro .change {
+        font-size: 0.85rem;
+        color: #10b981;
+        font-weight: 600;
+    }
+
+    .stat-card-pro .change.negative {
+        color: #ef4444;
+    }
+
+    /* ==================== CHARTS SECTION ==================== */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .chart-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+    }
+
+    .chart-card:hover {
+        box-shadow: var(--shadow-lg);
+    }
+
+    .chart-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+    }
+
+    .chart-placeholder {
+        height: 300px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.05), rgba(118, 75, 162, 0.05));
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* ==================== TABLES ==================== */
+    .table-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+    }
+
+    .table-section h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: var(--text-primary);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table thead {
+        background: var(--light);
+    }
+
+    .table th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: none;
+    }
+
+    .table td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--light-gray);
+        color: var(--text-primary);
+    }
+
+    .table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+        background: var(--light);
+    }
+
+    .badge-stress-low {
+        padding: 0.35rem 0.85rem;
+        background: #d1fae5;
+        color: #065f46;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .badge-stress-high {
+        padding: 0.35rem 0.85rem;
+        background: #fee2e2;
+        color: #7f1d1d;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1200px) {
+        .charts-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            position: fixed;
+            left: -280px;
+            transition: left 0.3s ease;
+        }
+
+        .main-content {
+            margin-left: 0;
+        }
+
+        .dashboard-header {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .dashboard-header-right {
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+    }
+</style>
+
+<div class="dashboard-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <span class="title">📊 Dashboard</span>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li><a href="/admin_dashboard/" class="sidebar-nav-item active"><i class="fas fa-diagram-project"></i> Dashboard</a></li>
+            <li><a href="#" class="sidebar-nav-item"><i class="fas fa-sliders-h"></i> Customization</a></li>
+        </ul>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">📈 Reports</div>
+            <ul class="sidebar-nav">
+                <li><a href="/analytics/" class="sidebar-nav-item"><i class="fas fa-chart-line"></i> Revenue</a></li>
+                <li><a href="#" class="sidebar-nav-item"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="#" class="sidebar-nav-item"><i class="fas fa-percentage"></i> Profit Margin</a></li>
+                <li><a href="#" class="sidebar-nav-item"><i class="fas fa-box"></i> Products</a></li>
+                <li><a href="#" class="sidebar-nav-item"><i class="fas fa-handshake"></i> Conversions</a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-section-title">⚙️ General</div>
+            <ul class="sidebar-nav">
+                <li><a href="/manage_users/" class="sidebar-nav-item"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" class="sidebar-nav-item"><i class="fas fa-bookmark"></i> Bookmarks</a></li>
+            </ul>
+        </div>
+
+        <!-- CALENDAR WIDGET -->
+        <div class="calendar-widget">
+            <div class="month-year">📅 December 2025</div>
+            <div class="calendar-grid">
+                <div class="day">M</div>
+                <div class="day">T</div>
+                <div class="day">W</div>
+                <div class="day">T</div>
+                <div class="day">1</div>
+                <div class="day">2</div>
+                <div class="day">3</div>
+                <div class="day">4</div>
+                <div class="day">5</div>
+                <div class="day">6</div>
+                <div class="day">7</div>
+                <div class="day">8</div>
+                <div class="day">9</div>
+                <div class="day">10</div>
+                <div class="day today">11</div>
+                <div class="day">12</div>
+            </div>
+            <button style="width: 100%; padding: 0.5rem; background: white; color: var(--primary); border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">View Details →</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- HEADER -->
+        <div class="dashboard-header">
+            <div class="dashboard-header-left">
+                <h1>Analytics Overview</h1>
+                <p>MARCH 02 - 09 (10:00 AM)</p>
+            </div>
+            <div class="dashboard-header-right">
+                <button class="sort-btn">
+                    <i class="fas fa-arrow-down-arrow-up"></i> Sort By
+                </button>
+                <button class="filter-btn">
+                    <i class="fas fa-filter"></i> Filter By
+                </button>
+                <button class="date-range-btn">
+                    <i class="fas fa-calendar"></i> December, 2025
+                </button>
+            </div>
+        </div>
+
+        <!-- STATS GRID -->
+        <div class="stats-grid">
+            <div class="stat-card-pro blue">
+                <div class="stat-card-pro-content">
+                    <label>Total Predictions</label>
+                    <div class="value">{{ total_predictions }}</div>
+                    <div class="change">
+                        <i class="fas fa-arrow-up"></i> 12.5% from last week
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card-pro green">
+                <div class="stat-card-pro-content">
+                    <label>Low Stress</label>
+                    <div class="value">{{ low_stress_count }}</div>
+                    <div class="change">
+                        {{ low_stress_percentage | floatformat:1 }}% of total
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card-pro orange">
+                <div class="stat-card-pro-content">
+                    <label>High Stress</label>
+                    <div class="value">{{ more_stress_count }}</div>
+                    <div class="change negative">
+                        <i class="fas fa-arrow-down"></i> {{ more_stress_percentage | floatformat:1 }}% of total
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card-pro purple">
+                <div class="stat-card-pro-content">
+                    <label>Employees</label>
+                    <div class="value">{{ total_employees }}</div>
+                    <div class="change">
+                        Active in system
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHARTS SECTION -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>📈 Prediction Trends</h3>
+                <div class="chart-placeholder">
+                    <span>Line Chart - Predictions Over Time</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>🍩 Stress Distribution</h3>
+                <div class="chart-placeholder">
+                    <span>Donut Chart - Low vs High Stress</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>👥 Visitors</h3>
+                <div class="chart-placeholder">
+                    <span>Bar Chart - Weekly Visitors</span>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>📊 Source of Predictions</h3>
+                <div class="chart-placeholder">
+                    <span>Pie Chart - Prediction Sources</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREDICTIONS TABLE -->
+        <div class="table-section">
+            <h3>📋 Recent Predictions</h3>
+            {% if recent_predictions %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in recent_predictions %}
+                        <tr>
+                            <td><code style="background: #f0f4f8; padding: 0.25rem 0.5rem; border-radius: 4px;">{{ pred.employee.employee_id }}</code></td>
+                            <td>{{ pred.employee.user.username }}</td>
+                            <td>
+                                {% if pred.predicted_stress == "Low Stress" %}
+                                    <span class="badge-stress-low">✓ Low Stress</span>
+                                {% else %}
+                                    <span class="badge-stress-high">⚠ High Stress</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <div style="width: 100px; height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden;">
+                                        <div style="height: 100%; background: #667eea; width: 75%"></div>
+                                    </div>
+                                    <span style="font-weight: 600;">{{ pred.confidence_score | floatformat:2 }}</span>
+                                </div>
+                            </td>
+                            <td style="color: var(--text-secondary); font-size: 0.9rem;">{{ pred.created_at | date:"Y-m-d H:i" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">No predictions yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- MODEL PERFORMANCE -->
+        {% if model_performance %}
+        <div class="table-section">
+            <h3>🤖 Latest Model Performance</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="padding: 1.5rem; background: var(--light); border-radius: 8px; border-left: 4px solid #667eea;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem;">ACCURACY</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: var(--primary);">{{ model_performance.accuracy | floatformat:2 }}%</div>
+                </div>
+                <div style="padding: 1.5rem; background: var(--light); border-radius: 8px; border-left: 4px solid #10b981;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem;">PRECISION</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #10b981;">{{ model_performance.precision | floatformat:2 }}%</div>
+                </div>
+                <div style="padding: 1.5rem; background: var(--light); border-radius: 8px; border-left: 4px solid #f59e0b;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem;">RECALL</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #f59e0b;">{{ model_performance.recall | floatformat:2 }}%</div>
+                </div>
+                <div style="padding: 1.5rem; background: var(--light); border-radius: 8px; border-left: 4px solid #a855f7;">
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 600; margin-bottom: 0.5rem;">F1 SCORE</div>
+                    <div style="font-size: 1.8rem; font-weight: 800; color: #a855f7;">{{ model_performance.f1_score | floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ADMIN FUNCTIONS -->
+        <div class="table-section">
+            <h3>⚡ Quick Actions</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                <a href="/manage_users/" class="btn btn-primary" style="background: linear-gradient(135deg, #667eea, #764ba2); border: none; padding: 0.75rem; text-align: center; border-radius: 8px; color: white; font-weight: 600; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
+                    👥 Manage Users
+                </a>
+                <a href="/train_model/" class="btn btn-success" style="background: linear-gradient(135deg, #10b981, #059669); border: none; padding: 0.75rem; text-align: center; border-radius: 8px; color: white; font-weight: 600; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
+                    🤖 Train Model
+                </a>
+                <a href="/analytics/" class="btn btn-info" style="background: linear-gradient(135deg, #3b82f6, #2563eb); border: none; padding: 0.75rem; text-align: center; border-radius: 8px; color: white; font-weight: 600; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform=''; this.style.boxShadow=''">
+                    📊 View Analytics
+                </a>
+                <a href="/export_results/" class="btn btn-warning" style="background: linear-gradient(135deg, #f59e0b, #d97706); border: none; padding: 0.75rem; text-align: center; border-radius: 8px; color: white; font-weight: 600; text-decoration: none; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-lg)'">
+                    📥 Export Results
+                </a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    // Add active state to sidebar
+    document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+        if (item.href === window.location.href) {
+            item.classList.add('active');
+        }
+    });
+</script>
+{% endblock %}
+
+<div class="card">
+    <h2>Quick Actions</h2>
+    <a href="/admin_logout/" class="btn btn-danger">Logout</a>
+</div>
+{% endblock %}

@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - StressPredictor | AI-Powered Employee Wellness{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<div class="py-4 mb-4" style="background: linear-gradient(135deg,#667eea 0%, #764ba2 100%); border-radius: 12px; color: white;">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="mb-3">
+                <i class="fas fa-heart" style="color: #ff6b6b;"></i> StressPredictor
+            </h1>
+            <h2 style="font-size: 1.8rem; font-weight: 300; margin-bottom: 1rem;">
+                AI-Powered Employee Mental Health Analysis
+            </h2>
+            <p style="font-size: 1.1rem; opacity: 0.95;">
+                🔓 Open Source • Zero Login Required • Instant Predictions • Anonymous & Safe
+            </p>
+            <div style="margin-top: 1.5rem;">
+                <span class="badge" style="background:rgba(255,255,255,0.3); color:white; font-size: 0.9rem; padding: 0.6rem 1rem; margin-right: 0.5rem;">
+                    <i class="fas fa-code"></i> Open Source
+                </span>
+                <span class="badge" style="background:rgba(255,255,255,0.3); color:white; font-size: 0.9rem; padding: 0.6rem 1rem; margin-right: 0.5rem;">
+                    <i class="fab fa-python"></i> XGBoost ML
+                </span>
+                <span class="badge" style="background:rgba(255,255,255,0.3); color:white; font-size: 0.9rem; padding: 0.6rem 1rem;">
+                    <i class="fas fa-lock"></i> 100% Anonymous
+                </span>
+            </div>
+        </div>
+        <div class="col-lg-4 text-center">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">
+                <i class="fas fa-brain" style="color: #ffd700;"></i>
+            </div>
+            <a href="{% url 'submit_details' %}" class="btn btn-light btn-lg" style="font-weight: 700; font-size: 1.1rem; padding: 0.8rem 2rem;">
+                <i class="fas fa-play-circle"></i> Start Analysis Now
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid mb-4">
+    <div class="stat-card">
+        <h3><i class="fas fa-tachometer-alt"></i> Model Performance</h3>
+        <div class="stat-value">100%</div>
+        <p>Accuracy on training data</p>
+    </div>
+    <div class="stat-card">
+        <h3><i class="fas fa-cog"></i> Analysis Parameters</h3>
+        <div class="stat-value">18+</div>
+        <p>Employee wellness factors</p>
+    </div>
+    <div class="stat-card">
+        <h3><i class="fas fa-rocket"></i> ML Algorithm</h3>
+        <div class="stat-value">XGBoost</div>
+        <p>Gradient boosting classifier</p>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-sparkles"></i> Key Features
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <ul style="list-style: none; padding: 0;">
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>No Registration Required</strong>
+                        <br><small class="text-secondary">Anonymous access for everyone</small>
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>Instant Predictions</strong>
+                        <br><small class="text-secondary">Real-time AI analysis</small>
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>PDF Reports</strong>
+                        <br><small class="text-secondary">Download personalized reports</small>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <ul style="list-style: none; padding: 0;">
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>100% Anonymous</strong>
+                        <br><small class="text-secondary">Auto-generated employee IDs</small>
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>View All Data</strong>
+                        <br><small class="text-secondary">See aggregated analytics</small>
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <strong>Open Source</strong>
+                        <br><small class="text-secondary">Fully customizable code</small>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Start Steps -->
+<div class="card mb-4" style="border-left: 4px solid var(--primary); overflow: visible;">
+    <div class="card-header">
+        <i class="fas fa-rocket"></i> Quick Start Guide
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div style="text-align: center;">
+                    <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: white; font-size: 1.5rem; font-weight: bold;">
+                        1
+                    </div>
+                    <h5><strong>Fill Your Details</strong></h5>
+                    <p class="text-secondary" style="font-size: 0.9rem;">
+                        Share 18+ work-related factors with complete anonymity
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div style="text-align: center;">
+                    <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: white; font-size: 1.5rem; font-weight: bold;">
+                        2
+                    </div>
+                    <h5><strong>AI Analysis</strong></h5>
+                    <p class="text-secondary" style="font-size: 0.9rem;">
+                        XGBoost model analyzes your data instantly
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div style="text-align: center;">
+                    <div style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; color: white; font-size: 1.5rem; font-weight: bold;">
+                        3
+                    </div>
+                    <h5><strong>Download Results</strong></h5>
+                    <p class="text-secondary" style="font-size: 0.9rem;">
+                        Get a professional PDF report with recommendations
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'submit_details' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right"></i> Start Now
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Action Section -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-pencil-alt"></i> Submit Analysis
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p>Fill out the form with your employee details and get an instant stress prediction with personalized recommendations.</p>
+                <div style="flex-grow: 1;"></div>
+                <a href="{% url 'submit_details' %}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right"></i> Go to Form
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> View Analytics
+            </div>
+            <div class="card-body d-flex flex-column">
+                <p>View all submitted predictions, analytics dashboard, and download individual or bulk reports in PDF format.</p>
+                <div style="flex-grow: 1;"></div>
+                <a href="{% url 'view_all_records' %}" class="btn btn-info">
+                    <i class="fas fa-arrow-right"></i> View Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Technology Stack -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="fas fa-cogs"></i> Technology Stack
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+                <div style="background: var(--light); padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                        <i class="fab fa-python" style="color: #3776ab;"></i>
+                    </div>
+                    <p style="margin: 0;">
+                        <strong>Django</strong><br>
+                        <small class="text-secondary">4.2.7</small>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div style="background: var(--light); padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-database" style="color: #336791;"></i>
+                    </div>
+                    <p style="margin: 0;">
+                        <strong>SQLite3</strong><br>
+                        <small class="text-secondary">Database</small>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div style="background: var(--light); padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                        <i class="fas fa-chart-line" style="color: #ff6b6b;"></i>
+                    </div>
+                    <p style="margin: 0;">
+                        <strong>XGBoost</strong><br>
+                        <small class="text-secondary">ML Model</small>
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div style="background: var(--light); padding: 1.5rem; border-radius: 10px; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                        <i class="fab fa-bootstrap" style="color: #7952b3;"></i>
+                    </div>
+                    <p style="margin: 0;">
+                        <strong>Bootstrap</strong><br>
+                        <small class="text-secondary">v5.3</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Section -->
+<div class="alert alert-info" style="border-left: 4px solid var(--info);">
+    <div class="d-flex align-items-start gap-3">
+        <div style="font-size: 1.5rem;">
+            <i class="fas fa-shield-alt"></i>
+        </div>
+        <div>
+            <h5 style="margin-top: 0;"><i class="fas fa-lock"></i> Privacy & Security</h5>
+            <ul style="margin: 0; padding-left: 1.5rem;">
+                <li>🔒 No personal information stored</li>
+                <li>👤 All submissions are completely anonymous</li>
+                <li>📊 Data used only for stress prediction</li>
+                <li>✨ Auto-generated employee IDs</li>
+                <li>🆓 Open source - no hidden tracking</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="card mt-4" style="border-left: 4px solid var(--warning);">
+    <div class="card-header" style="background-color: var(--light); color: var(--text-primary);">
+        <i class="fas fa-user-circle"></i> Your Account
+    </div>
+    <div class="card-body">
+        <p>You are logged in as <strong>{{ user.username }}</strong></p>
+        <div class="d-flex gap-2">
+            <a href="{% url 'employee_dashboard' %}" class="btn btn-info">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a>
+            <a href="{% url 'employee_profile' %}" class="btn btn-secondary">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="{% url 'employee_logout' %}" class="btn btn-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card mt-4" style="border-left: 4px solid #ffc107;">
+    <div class="card-header" style="background-color: #fff8e1; color: var(--text-primary); border-bottom: 1px solid #ffc107;">
+        <i class="fas fa-info-circle"></i> Traditional Login (Optional)
+    </div>
+    <div class="card-body">
+        <p style="margin-bottom: 1rem;">
+            <strong>Prefer to register?</strong> You can also use our traditional employee/admin portal with login credentials.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{% url 'employee_register' %}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> Register
+            </a>
+            <a href="{% url 'employee_login' %}" class="btn btn-secondary">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </a>
+            <a href="{% url 'service_provider_login' %}" class="btn btn-success">
+                <i class="fas fa-lock"></i> Admin
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

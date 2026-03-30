@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Employee Stress Prediction System{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>My Profile</h1>
+    <p>Update your personal and work information</p>
+</div>
+
+<div class="card">
+    <form method="POST">
+        {% csrf_token %}
+        
+        <h3>Personal Information</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="employee_id">Employee ID</label>
+                <input type="text" id="employee_id" name="employee_id" value="{{ employee.employee_id|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" min="18" max="80" value="{{ employee.age|default:'' }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="Male" {% if employee.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if employee.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if employee.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="marital_status">Marital Status</label>
+                <select id="marital_status" name="marital_status" required>
+                    <option value="">Select Status</option>
+                    <option value="Single" {% if employee.marital_status == 'Single' %}selected{% endif %}>Single</option>
+                    <option value="Married" {% if employee.marital_status == 'Married' %}selected{% endif %}>Married</option>
+                    <option value="Divorced" {% if employee.marital_status == 'Divorced' %}selected{% endif %}>Divorced</option>
+                    <option value="Widowed" {% if employee.marital_status == 'Widowed' %}selected{% endif %}>Widowed</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="education_level">Education Level</label>
+            <select id="education_level" name="education_level" required>
+                <option value="">Select Education</option>
+                <option value="High School" {% if employee.education_level == 'High School' %}selected{% endif %}>High School</option>
+                <option value="Bachelor" {% if employee.education_level == 'Bachelor' %}selected{% endif %}>Bachelor</option>
+                <option value="Master" {% if employee.education_level == 'Master' %}selected{% endif %}>Master</option>
+                <option value="PhD" {% if employee.education_level == 'PhD' %}selected{% endif %}>PhD</option>
+            </select>
+        </div>
+        
+        <h3 class="mt-3">Work Information</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input type="text" id="department" name="department" value="{{ employee.department|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="region">Region</label>
+                <input type="text" id="region" name="region" value="{{ employee.region|default:'' }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="working_hours">Working Hours (per day)</label>
+                <input type="number" id="working_hours" name="working_hours" min="1" max="24" value="{{ employee.working_hours|default:8 }}" required>
+            </div>
+            <div class="form-group">
+                <label for="workload_level">Workload Level</label>
+                <select id="workload_level" name="workload_level" required>
+                    <option value="">Select Level</option>
+                    <option value="Low" {% if employee.workload_level == 'Low' %}selected{% endif %}>Low</option>
+                    <option value="Medium" {% if employee.workload_level == 'Medium' %}selected{% endif %}>Medium</option>
+                    <option value="High" {% if employee.workload_level == 'High' %}selected{% endif %}>High</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="flexible_timings" {% if employee.flexible_timings %}checked{% endif %}>
+                Flexible Timings Available
+            </label>
+        </div>
+        
+        <h3 class="mt-3">Performance & Experience</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="performance_rating">Performance Rating (1-5)</label>
+                <input type="number" id="performance_rating" name="performance_rating" min="1" max="5" step="0.1" value="{{ employee.performance_rating|default:3.0 }}" required>
+            </div>
+            <div class="form-group">
+                <label for="years_at_company">Years at Company</label>
+                <input type="number" id="years_at_company" name="years_at_company" min="0" max="60" value="{{ employee.years_at_company|default:0 }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="training_time">Training Time (hours/year)</label>
+                <input type="number" id="training_time" name="training_time" min="0" value="{{ employee.training_time|default:0 }}" required>
+            </div>
+            <div class="form-group">
+                <label for="companies_worked">Companies Worked At</label>
+                <input type="number" id="companies_worked" name="companies_worked" min="1" value="{{ employee.companies_worked|default:1 }}" required>
+            </div>
+        </div>
+        
+        <h3 class="mt-3">Compensation & Satisfaction</h3>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="monthly_income">Monthly Income ($)</label>
+                <input type="number" id="monthly_income" name="monthly_income" min="0" value="{{ employee.monthly_income|default:0 }}" required>
+            </div>
+            <div class="form-group">
+                <label for="salary_hike_percentage">Salary Hike Percentage (%)</label>
+                <input type="number" id="salary_hike_percentage" name="salary_hike_percentage" min="0" step="0.1" value="{{ employee.salary_hike_percentage|default:0 }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="work_satisfaction">Work Satisfaction (1-10)</label>
+                <input type="number" id="work_satisfaction" name="work_satisfaction" min="1" max="10" step="0.1" value="{{ employee.work_satisfaction|default:5 }}" required>
+            </div>
+            <div class="form-group">
+                <label for="recruitment_channel">Recruitment Channel</label>
+                <input type="text" id="recruitment_channel" name="recruitment_channel" value="{{ employee.recruitment_channel|default:'' }}" required>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+            <a href="/dashboard/" class="btn" style="background-color: #95a5a6;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

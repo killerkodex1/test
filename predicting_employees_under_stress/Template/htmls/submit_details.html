@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Details - StressPredictor{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 3rem 2rem; border-radius: 12px; color: white; margin-bottom: 2rem; text-align: center;">
+    <h1 style="margin-bottom: 0.5rem; font-weight: 800; font-size: 2.2rem;">
+        <i class="fas fa-brain"></i> Stress Analysis Form
+    </h1>
+    <p style="margin: 0.5rem 0; opacity: 0.95; font-size: 1rem;">
+        Complete anonymity • Auto-generated ID • Instant AI analysis
+    </p>
+</div>
+
+<div class="row justify-content-center mb-4">
+    <div class="col-lg-8">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-info-circle"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="card" style="border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white;">
+                <h5 style="margin: 0;">
+                    <i class="fas fa-clipboard-list"></i> Employee Wellness Assessment
+                </h5>
+            </div>
+            <div class="card-body">
+                <p style="color: #6b7280; margin-bottom: 1.5rem;">
+                    Fill in your details below to get instant stress prediction analysis. Your Employee ID will be auto-generated for complete anonymity.
+                </p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <!-- Personal Information Section -->
+                    <div style="padding-bottom: 1.5rem; border-bottom: 2px solid #e2e8f0;">
+                        <h6 style="color: #1f2937; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; font-size: 0.9rem;">
+                            <i class="fas fa-user" style="color: #667eea; margin-right: 0.5rem;"></i> Personal Information
+                        </h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Age <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="age" min="18" max="70" placeholder="e.g., 28" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Gender <span style="color: #ef4444;">*</span></label>
+                                    <select class="form-select" name="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-0">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Education Level <span style="color: #ef4444;">*</span></label>
+                                    <select class="form-select" name="education_level" required>
+                                        <option value="">Select Education Level</option>
+                                        <option value="High School">High School</option>
+                                        <option value="Bachelor">Bachelor</option>
+                                        <option value="Master">Master</option>
+                                        <option value="PhD">PhD</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Marital Status <span style="color: #ef4444;">*</span></label>
+                                    <select class="form-select" name="marital_status" required>
+                                        <option value="">Select Status</option>
+                                        <option value="Single">Single</option>
+                                        <option value="Married">Married</option>
+                                        <option value="Divorced">Divorced</option>
+                                        <option value="Widowed">Widowed</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Work Information Section -->
+                    <div style="padding: 1.5rem 0; border-bottom: 2px solid #e2e8f0;">
+                        <h6 style="color: #1f2937; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; font-size: 0.9rem;">
+                            <i class="fas fa-briefcase" style="color: #667eea; margin-right: 0.5rem;"></i> Work Information
+                        </h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Department <span style="color: #ef4444;">*</span></label>
+                                    <input type="text" class="form-control" name="department" value="Engineering" placeholder="e.g., Engineering" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Region <span style="color: #ef4444;">*</span></label>
+                                    <input type="text" class="form-control" name="region" value="India" placeholder="e.g., India" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-0">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Working Hours (per day) <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="working_hours" min="1" max="24" value="8" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Workload Level <span style="color: #ef4444;">*</span></label>
+                                    <select class="form-select" name="workload_level" required>
+                                        <option value="Low">Low</option>
+                                        <option value="Medium" selected>Medium</option>
+                                        <option value="High">High</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-check mt-3" style="padding-left: 1.5rem;">
+                            <input class="form-check-input" type="checkbox" id="flexible_timings" name="flexible_timings" value="1">
+                            <label class="form-check-label" for="flexible_timings">
+                                <strong>Flexible Timings Available</strong>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Performance & Experience Section -->
+                    <div style="padding: 1.5rem 0; border-bottom: 2px solid #e2e8f0;">
+                        <h6 style="color: #1f2937; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; font-size: 0.9rem;">
+                            <i class="fas fa-chart-line" style="color: #667eea; margin-right: 0.5rem;"></i> Performance & Experience
+                        </h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Performance Rating (0-5) <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="performance_rating" min="0" max="5" step="0.1" value="3.5" required>
+                                    <small class="text-secondary">0 = Low, 5 = Excellent</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Years at Company <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="years_at_company" min="0" max="50" value="1" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-0">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Training Time (hours/year) <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="training_time" min="0" max="1000" value="40" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Companies Worked At <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="companies_worked" min="0" value="1" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Compensation & Satisfaction Section -->
+                    <div style="padding: 1.5rem 0;">
+                        <h6 style="color: #1f2937; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; font-size: 0.9rem;">
+                            <i class="fas fa-dollar-sign" style="color: #667eea; margin-right: 0.5rem;"></i> Compensation & Satisfaction
+                        </h6>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Monthly Income ($) <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="monthly_income" min="0" value="3000" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Salary Hike (%) <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="salary_hike_percentage" min="0" max="100" step="0.1" value="10" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mt-0">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Work Satisfaction (1-10) <span style="color: #ef4444;">*</span></label>
+                                    <input type="number" class="form-control" name="work_satisfaction" min="1" max="10" step="0.1" value="5" required>
+                                    <small class="text-secondary">1 = Not Satisfied, 10 = Very Satisfied</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Recruitment Channel <span style="color: #ef4444;">*</span></label>
+                                    <input type="text" class="form-control" name="recruitment_channel" value="LinkedIn" placeholder="e.g., LinkedIn" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div style="margin-top: 2rem;">
+                        <button type="submit" class="btn btn-primary btn-lg w-100" style="font-weight: 700; padding: 0.9rem;">
+                            <i class="fas fa-magic"></i> Analyze My Stress Level
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <p style="margin-bottom: 1rem;">
+                <a href="{% url 'view_all_records' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-chart-bar"></i> View All Records
+                </a>
+                <a href="/" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-home"></i> Back to Home
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

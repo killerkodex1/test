@@ -1,0 +1,409 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Registration - StressPredictor{% endblock %}
+
+{% block content %}
+<style>
+    .register-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 300px);
+        padding: 2rem 0;
+    }
+
+    .register-container {
+        width: 100%;
+        max-width: 500px;
+    }
+
+    .register-card {
+        background: linear-gradient(135deg, rgba(26, 47, 71, 0.9) 0%, rgba(13, 27, 42, 0.9) 100%);
+        border-radius: 16px;
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 3rem 2.5rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .register-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle at 20% 50%, rgba(4, 217, 196, 0.05) 0%, transparent 50%);
+        z-index: 0;
+    }
+
+    .register-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .register-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .register-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .register-logo i {
+        font-size: 2.5rem;
+        background: linear-gradient(135deg, #04d9c4 0%, #ff6b35 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .register-header h1 {
+        color: #ffffff;
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        font-weight: 800;
+    }
+
+    .register-header p {
+        color: #8a95a6;
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+        display: block;
+        color: #a9b5c4;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.875rem 1.125rem;
+        border: 1px solid rgba(4, 217, 196, 0.2);
+        border-radius: 8px;
+        background: rgba(15, 20, 25, 0.6);
+        color: #ffffff;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        font-family: inherit;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: rgba(4, 217, 196, 0.6);
+        background: rgba(15, 20, 25, 0.8);
+        box-shadow: 0 0 0 3px rgba(4, 217, 196, 0.1), inset 0 0 8px rgba(4, 217, 196, 0.05);
+    }
+
+    .form-control::placeholder {
+        color: #5a6a7a;
+    }
+
+    .btn-register {
+        width: 100%;
+        padding: 0.875rem;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 24px rgba(255, 107, 53, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 2rem 0 1rem 0;
+    }
+
+    .btn-register:hover {
+        background: linear-gradient(135deg, #ff7a4d 0%, #ff9c54 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn-register:active {
+        transform: translateY(0);
+    }
+
+    .password-strength {
+        margin-top: 0.5rem;
+        font-size: 0.8rem;
+        color: #8a95a6;
+    }
+
+    .password-strength-bar {
+        height: 4px;
+        background: rgba(139, 149, 166, 0.2);
+        border-radius: 2px;
+        margin-top: 0.5rem;
+        overflow: hidden;
+    }
+
+    .password-strength-bar-fill {
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        margin: 1.5rem 0;
+        color: #5a6a7a;
+        font-size: 0.875rem;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(to right, rgba(4, 217, 196, 0.2), transparent);
+    }
+
+    .divider::before {
+        margin-right: 1rem;
+    }
+
+    .divider::after {
+        margin-left: 1rem;
+        background: linear-gradient(to left, rgba(4, 217, 196, 0.2), transparent);
+    }
+
+    .register-footer {
+        text-align: center;
+        color: #8a95a6;
+        font-size: 0.875rem;
+    }
+
+    .register-footer a {
+        color: #04d9c4;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .register-footer a:hover {
+        color: #04e5d5;
+        text-decoration: underline;
+    }
+
+    .error-message {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fca5a5;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+
+    .error-message.show {
+        display: block;
+    }
+
+    .success-message {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        color: #86efac;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        display: none;
+    }
+
+    .success-message.show {
+        display: block;
+    }
+
+    @media (max-width: 600px) {
+        .register-card {
+            padding: 2rem 1.5rem;
+        }
+
+        .register-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .register-logo i {
+            font-size: 2rem;
+        }
+    }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-content">
+                <!-- Header -->
+                <div class="register-header">
+                    <div class="register-logo">
+                        <i class="fas fa-user-plus"></i>
+                        <span style="font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, #04d9c4 0%, #ff6b35 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">JOIN</span>
+                    </div>
+                    <h1>Create Account</h1>
+                    <p>Join our wellness community today</p>
+                </div>
+
+                <!-- Success Messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="success-message show">
+                            <i class="fas fa-check-circle"></i> {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Error Messages -->
+                {% if not form.is_valid and form.errors %}
+                    <div class="error-message show">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <div><strong>{{ field }}:</strong> {{ error }}</div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Registration Form -->
+                <form method="POST" class="register-form">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="username">
+                            <i class="fas fa-user" style="color: #04d9c4; margin-right: 0.5rem;"></i>Username
+                        </label>
+                        <input 
+                            type="text" 
+                            id="username"
+                            name="username"
+                            class="form-control" 
+                            placeholder="Choose a unique username"
+                            required
+                            value="{{ form.username.value|default:'' }}"
+                        >
+                        {% if form.username.errors %}
+                            <small style="color: #fca5a5;">{{ form.username.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope" style="color: #04d9c4; margin-right: 0.5rem;"></i>Email Address
+                        </label>
+                        <input 
+                            type="email" 
+                            id="email"
+                            name="email"
+                            class="form-control" 
+                            placeholder="your@email.com"
+                            required
+                            value="{{ form.email.value|default:'' }}"
+                        >
+                        {% if form.email.errors %}
+                            <small style="color: #fca5a5;">{{ form.email.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fas fa-lock" style="color: #04d9c4; margin-right: 0.5rem;"></i>Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password"
+                            name="password"
+                            class="form-control" 
+                            placeholder="Create a strong password"
+                            required
+                        >
+                        <div class="password-strength">
+                            <small>Password strength:</small>
+                            <div class="password-strength-bar">
+                                <div class="password-strength-bar-fill" style="width: 0%; background: #ef4444;"></div>
+                            </div>
+                        </div>
+                        {% if form.password.errors %}
+                            <small style="color: #fca5a5;">{{ form.password.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirm">
+                            <i class="fas fa-check-circle" style="color: #04d9c4; margin-right: 0.5rem;"></i>Confirm Password
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password_confirm"
+                            name="password_confirm"
+                            class="form-control" 
+                            placeholder="Confirm your password"
+                            required
+                        >
+                        {% if form.password_confirm.errors %}
+                            <small style="color: #fca5a5;">{{ form.password_confirm.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn-register">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="divider">ALREADY REGISTERED?</div>
+
+                <!-- Footer -->
+                <div class="register-footer">
+                    <p>
+                        Already have an account? <a href="{% url 'employee_login' %}">Login here</a><br>
+                        <a href="{% url 'home' %}">Back to home</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Password strength indicator
+    const passwordInput = document.getElementById('password');
+    const strengthBar = document.querySelector('.password-strength-bar-fill');
+    const strengthText = document.querySelector('.password-strength small');
+
+    if (passwordInput) {
+        passwordInput.addEventListener('input', function() {
+            let strength = 0;
+            const pwd = this.value;
+            
+            if (pwd.length >= 8) strength++;
+            if (/[a-z]/.test(pwd) && /[A-Z]/.test(pwd)) strength++;
+            if (/[0-9]/.test(pwd)) strength++;
+            if (/[^a-zA-Z0-9]/.test(pwd)) strength++;
+            
+            const widths = ['0%', '25%', '50%', '75%', '100%'];
+            const colors = ['#ef4444', '#f59e0b', '#fbbf24', '#10b981', '#04d9c4'];
+            const texts = ['Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+            
+            strengthBar.style.width = widths[strength];
+            strengthBar.style.background = colors[strength];
+            strengthText.textContent = 'Password strength: ' + texts[strength];
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,446 @@
+{% extends "base.html" %}
+
+{% block title %}Stress Prediction Result - StressPredictor{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Result Header Card -->
+        {% if prediction == "Low Stress" %}
+            <div class="result-header" style="animation: slideInDown 0.6s ease-out;">
+                <div style="font-size: 3.5rem; margin-bottom: 1rem; animation: pulse 2s ease-in-out infinite;">
+                    ✅
+                </div>
+                <h1 style="margin-bottom: 0.5rem; font-weight: 800;">Great News!</h1>
+                <p style="opacity: 0.9; margin: 0;">Your stress levels are manageable</p>
+            </div>
+            <div class="alert alert-success" style="border-left: 4px solid #10b981; animation: slideInUp 0.6s ease-out 0.1s both;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-check-circle" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5 style="margin: 0 0 0.5rem 0;">Low Stress Detected</h5>
+                        <p style="margin: 0;">Your analysis shows you are maintaining excellent work-life balance with optimal stress levels.</p>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="result-header warning-theme" style="animation: slideInDown 0.6s ease-out;">
+                <div style="font-size: 3.5rem; margin-bottom: 1rem; animation: wiggle 2s ease-in-out infinite;">
+                    ⚠️
+                </div>
+                <h1 style="margin-bottom: 0.5rem; font-weight: 800;">Attention Required</h1>
+                <p style="opacity: 0.9; margin: 0;">Your stress levels need attention</p>
+            </div>
+            <div class="alert alert-warning" style="border-left: 4px solid #f59e0b; animation: slideInUp 0.6s ease-out 0.1s both;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-exclamation-circle" style="font-size: 1.5rem;"></i>
+                    <div>
+                        <h5 style="margin: 0 0 0.5rem 0;">High Stress Detected</h5>
+                        <p style="margin: 0;">Your analysis indicates elevated stress levels. We recommend speaking with HR or seeking professional guidance.</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Results Details Card -->
+        <div class="card mt-4" style="animation: fadeIn 0.8s ease-out 0.2s both;">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Your Analysis Results
+            </div>
+            <div class="card-body">
+                <!-- Employee ID -->
+                <div class="result-row" style="animation: slideInLeft 0.5s ease-out 0.3s both;">
+                    <div class="result-label">
+                        <i class="fas fa-id-card" style="color: #667eea; margin-right: 0.5rem;"></i>
+                        <strong>Employee ID</strong>
+                    </div>
+                    <div class="result-value" style="font-family: 'Courier New', monospace; background: #f0f5ff; padding: 0.5rem 1rem; border-radius: 6px; font-weight: 700; letter-spacing: 1px;">
+                        {{ employee_id }}
+                    </div>
+                </div>
+
+                <!-- Prediction -->
+                <div class="result-row" style="animation: slideInLeft 0.5s ease-out 0.35s both;">
+                    <div class="result-label">
+                        <i class="fas fa-magic" style="color: #667eea; margin-right: 0.5rem;"></i>
+                        <strong>Prediction</strong>
+                    </div>
+                    <div>
+                        {% if prediction == "Low Stress" %}
+                            <span class="badge badge-success" style="font-size: 0.95rem; padding: 0.6rem 1.2rem;">
+                                <i class="fas fa-check"></i> {{ prediction }}
+                            </span>
+                        {% else %}
+                            <span class="badge badge-warning" style="font-size: 0.95rem; padding: 0.6rem 1.2rem;">
+                                <i class="fas fa-flag"></i> {{ prediction }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Confidence Score -->
+                <div class="result-row" style="animation: slideInLeft 0.5s ease-out 0.4s both;">
+                    <div class="result-label">
+                        <i class="fas fa-gauge-high" style="color: #667eea; margin-right: 0.5rem;"></i>
+                        <strong>Confidence Score</strong>
+                    </div>
+                    <div style="flex: 1; margin-left: 1rem;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <div style="flex: 1;">
+                                <div class="progress-bar-custom">
+                                    <div class="progress-fill" style="width: {{ confidence }}%; background: linear-gradient(90deg, #667eea, #764ba2);"></div>
+                                </div>
+                            </div>
+                            <div style="font-weight: 700; color: #667eea; min-width: 50px;">{{ confidence }}%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations Card -->
+        <div class="card mt-4" style="animation: fadeIn 0.8s ease-out 0.4s both;">
+            <div class="card-header">
+                <i class="fas fa-lightbulb"></i> Recommendations & Next Steps
+            </div>
+            <div class="card-body">
+                {% if prediction == "Low Stress" %}
+                    <div class="recommendations-list">
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.5s both;">
+                            <div class="recommendation-icon" style="background: #d1fae5;">
+                                <i class="fas fa-heart" style="color: #10b981;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #10b981;">Maintain Your Habits</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Continue with your current work practices and healthy routines</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.55s both;">
+                            <div class="recommendation-icon" style="background: #dbeafe;">
+                                <i class="fas fa-dumbbell" style="color: #3b82f6;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #3b82f6;">Stay Active</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Regular exercise and movement throughout your day</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.6s both;">
+                            <div class="recommendation-icon" style="background: #fce7f3;">
+                                <i class="fas fa-balance-scale" style="color: #ec4899;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #ec4899;">Work-Life Balance</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Keep maintaining boundaries between work and personal time</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.65s both;">
+                            <div class="recommendation-icon" style="background: #f3e8ff;">
+                                <i class="fas fa-user-tie" style="color: #a855f7;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #a855f7;">Regular Check-ins</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Continue conversations with your manager about your wellbeing</p>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="recommendations-list">
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.5s both;">
+                            <div class="recommendation-icon" style="background: #fee2e2;">
+                                <i class="fas fa-phone" style="color: #ef4444;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #ef4444;">Reach Out to HR</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Contact your HR department to discuss support options</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.55s both;">
+                            <div class="recommendation-icon" style="background: #fef3c7;">
+                                <i class="fas fa-tree" style="color: #f59e0b;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #f59e0b;">Take Regular Breaks</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Schedule short breaks every hour to recharge</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.6s both;">
+                            <div class="recommendation-icon" style="background: #e0e7ff;">
+                                <i class="fas fa-users" style="color: #6366f1;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #6366f1;">Seek Support</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Talk to colleagues, mentors, or employee assistance programs</p>
+                            </div>
+                        </div>
+                        <div class="recommendation-item" style="animation: slideInLeft 0.5s ease-out 0.65s both;">
+                            <div class="recommendation-icon" style="background: #fecaca;">
+                                <i class="fas fa-heart-pulse" style="color: #dc2626;"></i>
+                            </div>
+                            <div>
+                                <h6 style="margin: 0 0 0.25rem 0; color: #dc2626;">Professional Help</h6>
+                                <p style="margin: 0; color: #6b7280; font-size: 0.9rem;">Consider speaking with a counselor or mental health professional</p>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons" style="animation: fadeIn 0.8s ease-out 0.5s both;">
+            <a href="{% url 'submit_details' %}" class="btn btn-primary btn-action">
+                <i class="fas fa-plus-circle"></i> New Analysis
+            </a>
+            <a href="{% url 'download_report' %}?id={{ prediction_id }}" class="btn btn-success btn-action">
+                <i class="fas fa-file-pdf"></i> Download Report
+            </a>
+            <a href="{% url 'view_all_records' %}" class="btn btn-info btn-action">
+                <i class="fas fa-table"></i> View Records
+            </a>
+            <a href="/" class="btn btn-secondary btn-action">
+                <i class="fas fa-home"></i> Home
+            </a>
+        </div>
+
+        <!-- Info Section -->
+        <div class="alert alert-info mt-4" style="animation: fadeIn 0.8s ease-out 0.6s both;">
+            <div style="display: flex; gap: 1rem;">
+                <div style="font-size: 1.5rem;">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div style="flex: 1;">
+                    <h6 style="margin: 0 0 0.5rem 0;">About This Analysis</h6>
+                    <p style="margin: 0 0 0.5rem 0; font-size: 0.95rem;">This prediction is based on an advanced <strong>XGBoost machine learning model</strong> trained on comprehensive employee wellness data, analyzing 18+ parameters including:</p>
+                    <ul style="margin: 0; font-size: 0.9rem; color: #6b7280;">
+                        <li>Personal demographics & work environment factors</li>
+                        <li>Performance ratings & career progression</li>
+                        <li>Compensation & job satisfaction metrics</li>
+                        <li>Work-life balance indicators</li>
+                    </ul>
+                    <p style="margin: 1rem 0 0 0; padding-top: 0.5rem; border-top: 1px solid rgba(59, 130, 246, 0.2); font-size: 0.9rem;">
+                        <i class="fas fa-lock"></i> <strong>Your privacy is protected:</strong> All submissions are completely anonymous with auto-generated IDs. No personal data is stored.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+    }
+
+    @keyframes wiggle {
+        0%, 100% {
+            transform: rotate(0deg);
+        }
+        25% {
+            transform: rotate(-5deg);
+        }
+        75% {
+            transform: rotate(5deg);
+        }
+    }
+
+    .result-header {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 3rem 2rem;
+        border-radius: 12px;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .result-header.warning-theme {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .result-header h1 {
+        font-size: 2.5rem;
+    }
+
+    .result-row {
+        display: flex;
+        align-items: center;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .result-row:hover {
+        background: #f8fafc;
+        padding-left: 1rem;
+        border-radius: 6px;
+    }
+
+    .result-row:last-child {
+        border-bottom: none;
+    }
+
+    .result-label {
+        min-width: 200px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .result-value {
+        flex: 1;
+        text-align: right;
+        color: #6b7280;
+    }
+
+    .progress-bar-custom {
+        width: 100%;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 1s ease-out;
+    }
+
+    .badge-success {
+        background: linear-gradient(135deg, #d1fae5, #a7f3d0) !important;
+        color: #065f46 !important;
+        border: 1px solid #6ee7b7;
+    }
+
+    .badge-warning {
+        background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+        color: #78350f !important;
+        border: 1px solid #fcd34d;
+    }
+
+    .recommendations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .recommendation-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        background: var(--light);
+        transition: all 0.3s ease;
+    }
+
+    .recommendation-item:hover {
+        transform: translateX(8px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .recommendation-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+        margin: 2rem 0;
+    }
+
+    .btn-action {
+        font-weight: 600;
+        transition: all 0.3s ease;
+        padding: 0.8rem 1rem;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-action:active {
+        transform: translateY(-1px);
+    }
+
+    @media (max-width: 768px) {
+        .result-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .result-label {
+            min-width: auto;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-row {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .result-value {
+            text-align: left;
+            width: 100%;
+        }
+
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+{% endblock %}

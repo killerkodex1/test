@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Employee Stress Prediction System{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Welcome, {{ user.username }}!</h1>
+    <p>Your Personal Stress Prediction Dashboard</p>
+</div>
+
+{% if employee %}
+    <div class="grid">
+        <div class="stat-card">
+            <h3>Total Predictions</h3>
+            <div class="number">{{ total_predictions }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Employee ID</h3>
+            <div class="number">{{ employee.employee_id }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Department</h3>
+            <div class="number">{{ employee.department }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Quick Actions</h2>
+        <div style="display: flex; gap: 1rem;">
+            <a href="/predict/" class="btn btn-primary">Get Stress Prediction</a>
+            <a href="/profile/" class="btn btn-success">Update Profile</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent Predictions</h2>
+        {% if recent_predictions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Prediction</th>
+                        <th>Confidence Score</th>
+                        <th>Majority Vote</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction in recent_predictions %}
+                        <tr>
+                            <td>{{ prediction.created_at | date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <strong>{{ prediction.predicted_stress }}</strong>
+                            </td>
+                            <td>{{ prediction.confidence_score | floatformat:2 }}</td>
+                            <td>{{ prediction.predicted_stress }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No predictions yet. <a href="/predict/">Get your first prediction</a></p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Profile Information</h2>
+        <table>
+            <tr>
+                <td><strong>Age:</strong></td>
+                <td>{{ employee.age }}</td>
+                <td style="padding-left: 2rem;"><strong>Gender:</strong></td>
+                <td>{{ employee.gender }}</td>
+            </tr>
+            <tr>
+                <td><strong>Department:</strong></td>
+                <td>{{ employee.department }}</td>
+                <td style="padding-left: 2rem;"><strong>Region:</strong></td>
+                <td>{{ employee.region }}</td>
+            </tr>
+            <tr>
+                <td><strong>Working Hours:</strong></td>
+                <td>{{ employee.working_hours }} hrs/day</td>
+                <td style="padding-left: 2rem;"><strong>Workload Level:</strong></td>
+                <td>{{ employee.workload_level }}</td>
+            </tr>
+        </table>
+        <a href="/profile/" class="btn btn-success mt-2">Edit Profile</a>
+    </div>
+{% else %}
+    <div class="card">
+        <h2>Complete Your Profile</h2>
+        <p>Please complete your profile to start getting stress predictions.</p>
+        <a href="/profile/" class="btn btn-primary">Go to Profile</a>
+    </div>
+{% endif %}
+{% endblock %}

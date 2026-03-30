@@ -1,0 +1,1463 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Overview - Admin Dashboard{% endblock %}
+
+{% block content %}
+<style>
+    /* ==================== RESET & VARIABLES ==================== */
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --bg-dark: #0f1419;
+        --bg-darker: #0d1b2a;
+        --bg-card: rgba(26, 47, 63, 0.4);
+        --primary: #04d9c4;
+        --primary-dark: #04b39f;
+        --secondary: #ff6b35;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --success: #10b981;
+        --text-primary: #ffffff;
+        --text-secondary: #a9b5c4;
+        --text-disabled: #8a95a6;
+        --border-light: rgba(4, 217, 196, 0.1);
+        --border-active: rgba(4, 217, 196, 0.3);
+    }
+
+    /* ==================== LAYOUT ==================== */
+    main {
+        display: flex;
+        flex-direction: column;
+        padding: 0 !important;
+        min-height: 100vh;
+        background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2f47 50%, var(--bg-darker) 100%);
+    }
+
+    .dashboard-wrapper {
+        display: flex;
+        flex: 1;
+        background: linear-gradient(135deg, var(--bg-dark) 0%, #1a2f47 50%, var(--bg-darker) 100%);
+    }
+
+    .dashboard-sidebar {
+        width: 256px;
+        background: linear-gradient(180deg, rgba(26, 47, 63, 0.8) 0%, rgba(13, 27, 42, 0.8) 100%);
+        border-right: 1px solid var(--border-light);
+        padding-top: 2rem;
+        position: fixed;
+        left: 0;
+        top: 60px;
+        height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        z-index: 900;
+        backdrop-filter: blur(10px);
+    }
+
+    .dashboard-main {
+        margin-left: 256px;
+        flex: 1;
+        padding: 2rem;
+    }
+
+    /* ==================== SIDEBAR HEADER ==================== */
+    .sidebar-logo {
+        padding: 0 1rem 1.5rem;
+        border-bottom: 1px solid var(--border-light);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin: 0 1rem;
+    }
+
+    .sidebar-logo-icon {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--bg-dark);
+        font-weight: bold;
+    }
+
+    .sidebar-logo-text {
+        font-weight: 700;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        line-height: 1.1;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* ==================== SIDEBAR MENU ==================== */
+    .sidebar-menu {
+        flex: 1;
+        padding: 1rem 0;
+    }
+
+    .menu-section-label {
+        padding: 1rem 1.5rem 0.5rem;
+        font-size: 0.75rem;
+        color: var(--text-disabled);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .sidebar-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.875rem 1.5rem;
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+        position: relative;
+    }
+
+    .sidebar-nav-btn:hover {
+        background: rgba(4, 217, 196, 0.1);
+        color: var(--primary);
+    }
+
+    .sidebar-nav-btn.active {
+        background: rgba(4, 217, 196, 0.2);
+        color: var(--primary);
+        border-left: 3px solid var(--primary);
+        padding-left: calc(1.5rem - 3px);
+    }
+
+    .sidebar-nav-btn i {
+        width: 20px;
+        font-size: 0.95rem;
+    }
+
+    /* ==================== SIDEBAR BOTTOM ==================== */
+    .sidebar-bottom {
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-light);
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem 0 1rem 0;
+    }
+        line-height: 1.2;
+    }
+
+    /* ==================== SIDEBAR MENU ==================== */
+    .sidebar-menu {
+        padding: 1rem;
+        flex: 1;
+    }
+
+    .menu-section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--slate-400);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0 0.75rem;
+        margin-bottom: 1rem;
+        margin-top: 1rem;
+    }
+
+    .menu-section-label:first-child {
+        margin-top: 0;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .sidebar-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        width: 100%;
+        padding: 0.75rem;
+        background: none;
+        border: none;
+        color: var(--slate-600);
+        font-weight: 500;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 0.95rem;
+    }
+
+    .sidebar-nav-btn:hover {
+        background: var(--slate-50);
+        color: var(--slate-800);
+    }
+
+    .sidebar-nav-btn.active {
+        background: var(--indigo-50);
+        color: var(--indigo-600);
+    }
+
+    .sidebar-nav-btn i {
+        width: 18px;
+        text-align: center;
+    }
+
+    /* ==================== SIDEBAR BOTTOM ==================== */
+    .sidebar-bottom {
+        padding: 1rem;
+        border-top: 1px solid var(--slate-100);
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* ==================== MAIN CONTENT ==================== */
+    .content-section {
+        display: none;
+        animation: fadeIn 0.3s ease-in;
+    }
+
+    .content-section.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .content-header {
+        margin-bottom: 2rem;
+    }
+
+    .content-header h2 {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .content-header p {
+        color: var(--text-secondary);
+        font-size: 0.95rem;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-action:hover {
+        background: linear-gradient(135deg, #ff7a4d 0%, #ff9c54 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(255, 107, 53, 0.4);
+    }
+
+    /* ==================== STAT CARDS ==================== */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%);
+        padding: 1.5rem;
+        border-radius: 1rem;
+        border: 1px solid var(--border-light);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(4, 217, 196, 0.2);
+        border-color: var(--border-active);
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.8) 0%, rgba(13, 27, 42, 0.8) 100%);
+    }
+
+    .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.blue {
+        background: rgba(4, 217, 196, 0.1);
+        color: var(--primary);
+    }
+
+    .stat-icon.green {
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--success);
+    }
+
+    .stat-icon.rose {
+        background: rgba(255, 107, 53, 0.1);
+        color: var(--secondary);
+    }
+
+    .stat-content h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-content .value {
+        font-size: 1.875rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    /* ==================== GRADIENT CARDS ==================== */
+    .gradient-card {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+        border: 1px solid var(--border-light);
+        padding: 2rem;
+        color: white;
+        backdrop-filter: blur(10px);
+    }
+
+    .gradient-card.emerald {
+        background: linear-gradient(135deg, rgba(4, 217, 196, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+        color: var(--primary);
+    }
+
+    .gradient-card.rose {
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.2) 0%, rgba(255, 140, 66, 0.1) 100%);
+        color: var(--secondary);
+    }
+
+    .gradient-card-icon {
+        position: absolute;
+        top: -20px;
+        right: -20px;
+        opacity: 0.1;
+        font-size: 8rem;
+    }
+
+    .gradient-card h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .gradient-card .big-number {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 0.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .gradient-card p {
+        font-size: 1rem;
+        font-weight: 500;
+        opacity: 0.95;
+    }
+
+    .distribution-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    /* ==================== TABLE ==================== */
+    .table-card {
+        background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%);
+        border-radius: 1rem;
+        border: 1px solid var(--border-light);
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+    }
+
+    .table-header {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--slate-100);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .table-header h3 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--slate-800);
+    }
+
+    .table-header-action {
+        color: var(--indigo-600);
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .table-header-action:hover {
+        text-decoration: underline;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    thead {
+        background: rgba(4, 217, 196, 0.05);
+    }
+
+    th {
+        padding: 1rem;
+        text-align: left;
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid var(--border-light);
+    }
+
+    td {
+        padding: 1rem;
+        border-top: 1px solid var(--border-light);
+        color: var(--text-secondary);
+    }
+
+    tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    tbody tr:hover {
+        background: rgba(4, 217, 196, 0.05);
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.35rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    .badge.low {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .badge.high {
+        background: rgba(255, 107, 53, 0.2);
+        color: var(--secondary);
+    }
+
+    input::placeholder {
+        color: var(--text-disabled);
+    }
+
+    textarea::placeholder {
+        color: var(--text-disabled);
+    }
+    @media (max-width: 768px) {
+        .dashboard-sidebar {
+            position: fixed;
+            left: -256px;
+            transition: left 0.3s ease;
+            width: 256px;
+            height: calc(100vh - 60px);
+        }
+
+        .dashboard-sidebar.mobile-open {
+            left: 0;
+        }
+
+        .dashboard-main {
+            margin-left: 0;
+            padding: 1rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .content-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .distribution-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<!-- Dashboard Layout -->
+<div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="dashboard-sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i class="fas fa-activity"></i>
+            </div>
+            <div class="sidebar-logo-text">Wellness<br>Predictor</div>
+        </div>
+
+        <div class="sidebar-menu">
+            <div class="menu-section-label">Menu</div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-nav-btn active" onclick="switchTab('dashboard', event)">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="sidebar-nav-btn" onclick="switchTab('employees', event)">
+                    <i class="fas fa-users"></i>
+                    <span>Employees</span>
+                </button>
+                <button class="sidebar-nav-btn" onclick="switchTab('training', event)">
+                    <i class="fas fa-brain"></i>
+                    <span>Model Training</span>
+                </button>
+                <button class="sidebar-nav-btn" onclick="switchTab('analytics', event)">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </button>
+                <button class="sidebar-nav-btn" onclick="switchTab('export', event)">
+                    <i class="fas fa-download"></i>
+                    <span>Export Data</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <button class="sidebar-nav-btn" onclick="alert('Settings coming soon!')" style="color: var(--slate-600);">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </button>
+            <a href="{% url 'admin_logout' %}" class="sidebar-nav-btn" style="text-decoration: none; color: var(--rose-600);" onmouseover="this.style.background='rgba(239, 68, 68, 0.1)'" onmouseout="this.style.background='none'">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="dashboard-main">
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard-content" class="content-section active">
+            <div class="content-header">
+                <h2>Analytics Dashboard</h2>
+                <p>System-wide prediction analytics and current overview.</p>
+                <div class="header-actions">
+                    <button class="btn-action">
+                        <i class="fas fa-download"></i> Export to Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Total Predictions</h3>
+                        <div class="value">{{ total_predictions }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Low Stress</h3>
+                        <div class="value">{{ low_stress_count }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon rose">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>More Stress</h3>
+                        <div class="value">{{ more_stress_count }}</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>Avg Confidence</h3>
+                        <div class="value">{{ avg_confidence | floatformat:2 }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Distribution Cards -->
+            <div class="distribution-grid">
+                <div class="gradient-card emerald">
+                    <div class="gradient-card-icon">
+                        <i class="fas fa-shield-check"></i>
+                    </div>
+                    <h3>Low Stress Distribution</h3>
+                    <div class="big-number">{{ low_stress_count }}</div>
+                    <p>{{ low_stress_percentage | floatformat:1 }}% of all predictions</p>
+                </div>
+
+                <div class="gradient-card rose">
+                    <div class="gradient-card-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3>More Stress Distribution</h3>
+                    <div class="big-number">{{ more_stress_count }}</div>
+                    <p>{{ more_stress_percentage | floatformat:1 }}% of all predictions</p>
+                </div>
+            </div>
+
+            <!-- Recent Predictions Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>Recent Predictions</h3>
+                    <a href="#" class="table-header-action" onclick="switchTab('employees', event)">View All</a>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td style="font-family: monospace; color: var(--slate-700);">{{ pred.employee.employee_id }}</td>
+                                <td style="color: var(--slate-800); font-weight: 500;">{{ pred.employee.user.username }}</td>
+                                <td style="color: var(--slate-600);">{{ pred.employee.department|default:"N/A" }}</td>
+                                <td>
+                                    {% if pred.predicted_stress == "Low Stress" %}
+                                        <span class="badge low"><i class="fas fa-shield-check"></i> Low Stress</span>
+                                    {% else %}
+                                        <span class="badge high"><i class="fas fa-exclamation-triangle"></i> More Stress</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ pred.confidence_score | floatformat:2 }}%</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 2rem; color: var(--slate-500);">No predictions yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- EMPLOYEES TAB -->
+        <div id="employees-content" class="content-section">
+            <div class="content-header">
+                <h2>Employee Management</h2>
+                <p>View and manage all registered employees and their wellness status.</p>
+            </div>
+
+            <div class="table-card">
+                <div style="padding: 1.5rem; border-bottom: 1px solid var(--border-light);">
+                    <div style="display: flex; gap: 1rem;">
+                        <div style="flex: 1; position: relative;">
+                            <i class="fas fa-search" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--text-disabled);"></i>
+                            <input type="text" placeholder="Search employees..." 
+                                style="width: 100%; padding-left: 2.5rem; padding-right: 1rem; padding-top: 0.5rem; padding-bottom: 0.5rem; border: 1px solid var(--border-light); border-radius: 0.5rem; font-size: 0.9rem; transition: all 0.2s ease; background: rgba(15, 20, 25, 0.6); color: var(--text-primary);"
+                                ::placeholder { color: var(--text-disabled); }
+                                onfocus="this.style.borderColor='var(--primary)'; this.style.boxShadow='0 0 0 3px rgba(4, 217, 196, 0.1)'"
+                                onblur="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                        </div>
+                        <button style="padding: 0.5rem 1rem; border: 1px solid var(--border-light); border-radius: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); font-weight: 500; cursor: pointer; transition: all 0.2s ease;"
+                            onmouseover="this.style.background='rgba(4, 217, 196, 0.2)'"
+                            onmouseout="this.style.background='rgba(4, 217, 196, 0.1)'">
+                            <i class="fas fa-sliders-h"></i> Filter
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department & Role</th>
+                                <th>Latest Prediction</th>
+                                <th>Last Assessed</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pred in recent_predictions %}
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(4, 217, 196, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">
+                                            {{ pred.employee.user.username|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 600; color: var(--text-primary);">{{ pred.employee.user.username }}</div>
+                                            <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ pred.employee.employee_id }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="color: var(--text-primary);">{{ pred.employee.department|default:"N/A" }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-secondary);">{{ pred.employee.position|default:"Employee" }}</div>
+                                </td>
+                                <td>
+                                    {% if pred.predicted_stress == "Low Stress" %}
+                                        <span class="badge low"><i class="fas fa-shield-check"></i> Low Stress</span>
+                                    {% else %}
+                                        <span class="badge high"><i class="fas fa-exclamation-triangle"></i> More Stress</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-size: 0.9rem; color: var(--text-secondary);">{{ pred.created_at | date:"Y-m-d H:i" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" style="text-align: center; padding: 2rem; color: var(--text-secondary);">No employees found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TRAINING TAB -->
+        <div id="training-content" class="content-section">
+            <div class="content-header">
+                <h2>Model Training & Analytics</h2>
+                <p>Manage ensemble learning algorithms and retrain models with new dataset.</p>
+                <div class="header-actions">
+                    <button class="btn-action" onclick="startTraining()">
+                        <i class="fas fa-sync-alt"></i> Train Ensemble Model
+                    </button>
+                </div>
+            </div>
+
+            <!-- Training Progress (Hidden by default) -->
+            <div id="training-progress" style="display: none; background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.5rem; border-radius: 1rem; border: 1px solid var(--border-light); margin-bottom: 2rem; backdrop-filter: blur(10px);">
+                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 0.75rem;">
+                    <div>
+                        <h3 style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.25rem;">Training Models...</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin: 0;">Running data through 6 independent algorithms.</p>
+                    </div>
+                    <span style="color: var(--primary); font-weight: 700;" id="progress-text">0%</span>
+                </div>
+                <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 10px; overflow: hidden;">
+                    <div id="progress-bar" style="background: linear-gradient(90deg, var(--primary) 0%, #2edcc8 100%); height: 10px; border-radius: 9999px; transition: width 0.2s ease-out; width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Ensemble Accuracy Card -->
+            <div style="background: linear-gradient(135deg, rgba(4, 217, 196, 0.15) 0%, rgba(255, 107, 53, 0.1) 100%); border-radius: 1rem; padding: 2rem; border: 1px solid var(--border-active); margin-bottom: 2rem; position: relative; overflow: hidden; backdrop-filter: blur(10px);">
+                <div style="position: absolute; top: -40px; right: -40px; opacity: 0.05; font-size: 12rem;">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div style="position: relative; z-index: 10;">
+                    <h3 style="color: var(--primary); font-weight: 600; margin-bottom: 0.5rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.05em;">Current Ensemble Accuracy</h3>
+                    <div style="display: flex; align-items: flex-end; gap: 0.5rem; margin-bottom: 1.5rem;">
+                        <div style="font-size: 3.5rem; font-weight: 800; color: var(--text-primary);">91.4<span style="font-size: 1.5rem; color: var(--text-secondary); font-weight: 500; margin-left: 0.25rem;">%</span></div>
+                        <div style="color: var(--success); margin-bottom: 0.5rem;">
+                            <i class="fas fa-arrow-up"></i>
+                        </div>
+                    </div>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+                        The system currently uses a <strong>Voting Classifier</strong> combining 6 distinct machine learning algorithms to achieve high-fidelity predictions on 18+ employee parameters.
+                    </p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1.5rem; font-size: 0.9rem;">
+                        <div>
+                            <span style="color: var(--text-disabled); display: block; margin-bottom: 0.25rem;">Last Trained</span>
+                            <span style="font-weight: 600; color: var(--text-primary);">{% now 'M d, Y - H:i' %}</span>
+                        </div>
+                        <div>
+                            <span style="color: var(--text-disabled); display: block; margin-bottom: 0.25rem;">Dataset Size</span>
+                            <span style="font-weight: 600; color: var(--text-primary);">{{ total_predictions }} Records</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Constituent Algorithms -->
+            <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">Constituent Algorithms</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.borderColor='var(--border-active)'; this.style.boxShadow='0 8px 24px rgba(4, 217, 196, 0.1)'" onmouseout="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="padding: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); border-radius: 0.5rem;"><i class="fas fa-brain"></i></div>
+                        <span style="padding: 0.35rem 0.65rem; background: rgba(255, 107, 53, 0.1); color: var(--secondary); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">84.5% Acc</span>
+                    </div>
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.9rem;">Naive Bayes (MultinomialNB)</h4>
+                    <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 6px; margin-top: 0.5rem;"><div style="background: var(--primary); height: 6px; border-radius: 9999px; width: 84.5%;"></div></div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.borderColor='var(--border-active)'; this.style.boxShadow='0 8px 24px rgba(4, 217, 196, 0.1)'" onmouseout="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="padding: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); border-radius: 0.5rem;"><i class="fas fa-brain"></i></div>
+                        <span style="padding: 0.35rem 0.65rem; background: rgba(255, 107, 53, 0.1); color: var(--secondary); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">89.2% Acc</span>
+                    </div>
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.9rem;">Support Vector Machine (LinearSVC)</h4>
+                    <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 6px; margin-top: 0.5rem;"><div style="background: var(--primary); height: 6px; border-radius: 9999px; width: 89.2%;"></div></div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.borderColor='var(--border-active)'; this.style.boxShadow='0 8px 24px rgba(4, 217, 196, 0.1)'" onmouseout="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="padding: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); border-radius: 0.5rem;"><i class="fas fa-brain"></i></div>
+                        <span style="padding: 0.35rem 0.65rem; background: rgba(255, 107, 53, 0.1); color: var(--secondary); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">87.8% Acc</span>
+                    </div>
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.9rem;">Logistic Regression</h4>
+                    <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 6px; margin-top: 0.5rem;"><div style="background: var(--primary); height: 6px; border-radius: 9999px; width: 87.8%;"></div></div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.borderColor='var(--border-active)'; this.style.boxShadow='0 8px 24px rgba(4, 217, 196, 0.1)'" onmouseout="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="padding: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); border-radius: 0.5rem;"><i class="fas fa-brain"></i></div>
+                        <span style="padding: 0.35rem 0.65rem; background: rgba(255, 107, 53, 0.1); color: var(--secondary); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">85.1% Acc</span>
+                    </div>
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.9rem;">K-Nearest Neighbors</h4>
+                    <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 6px; margin-top: 0.5rem;"><div style="background: var(--primary); height: 6px; border-radius: 9999px; width: 85.1%;"></div></div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.borderColor='var(--border-active)'; this.style.boxShadow='0 8px 24px rgba(4, 217, 196, 0.1)'" onmouseout="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="padding: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); border-radius: 0.5rem;"><i class="fas fa-brain"></i></div>
+                        <span style="padding: 0.35rem 0.65rem; background: rgba(255, 107, 53, 0.1); color: var(--secondary); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">82.4% Acc</span>
+                    </div>
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.9rem;">Decision Tree Classifier</h4>
+                    <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 6px; margin-top: 0.5rem;"><div style="background: var(--primary); height: 6px; border-radius: 9999px; width: 82.4%;"></div></div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);" onmouseover="this.style.borderColor='var(--border-active)'; this.style.boxShadow='0 8px 24px rgba(4, 217, 196, 0.1)'" onmouseout="this.style.borderColor='var(--border-light)'; this.style.boxShadow='none'">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div style="padding: 0.5rem; background: rgba(4, 217, 196, 0.1); color: var(--primary); border-radius: 0.5rem;"><i class="fas fa-brain"></i></div>
+                        <span style="padding: 0.35rem 0.65rem; background: rgba(255, 107, 53, 0.1); color: var(--secondary); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">86.9% Acc</span>
+                    </div>
+                    <h4 style="font-weight: 700; color: var(--text-primary); margin-bottom: 0.75rem; font-size: 0.9rem;">SGD Classifier</h4>
+                    <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 6px; margin-top: 0.5rem;"><div style="background: var(--primary); height: 6px; border-radius: 9999px; width: 86.9%;"></div></div>
+                </div>
+            </div>
+
+            <!-- Model Performance Stats -->
+            {% if model_performance %}
+            <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1rem;">Latest Model Performance</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.5rem; border-radius: 1rem; border-left: 4px solid var(--primary); backdrop-filter: blur(10px);">
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Accuracy</div>
+                    <div style="font-size: 1.875rem; font-weight: 800; color: var(--primary);">{{ model_performance.accuracy | floatformat:2 }}%</div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.5rem; border-radius: 1rem; border-left: 4px solid var(--success); backdrop-filter: blur(10px);">
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Precision</div>
+                    <div style="font-size: 1.875rem; font-weight: 800; color: var(--success);">{{ model_performance.precision | floatformat:2 }}%</div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.5rem; border-radius: 1rem; border-left: 4px solid var(--secondary); backdrop-filter: blur(10px);">
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Recall</div>
+                    <div style="font-size: 1.875rem; font-weight: 800; color: var(--secondary);">{{ model_performance.recall | floatformat:2 }}%</div>
+                </div>
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); padding: 1.5rem; border-radius: 1rem; border-left: 4px solid #a855f7; backdrop-filter: blur(10px);">
+                    <div style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">F1 Score</div>
+                    <div style="font-size: 1.875rem; font-weight: 800; color: #a855f7;">{{ model_performance.f1_score | floatformat:2 }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ANALYTICS TAB -->
+        <div id="analytics-content" class="content-section">
+            <div class="content-header">
+                <h2>Analytics & Insights</h2>
+                <p>Comprehensive analytics and insights into system predictions and performance metrics.</p>
+            </div>
+
+            <!-- Key Metrics Overview -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <!-- Total Predictions -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border-left: 4px solid var(--primary); backdrop-filter: blur(10px);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; margin: 0;">Total Predictions</p>
+                        </div>
+                        <i class="fas fa-chart-bar" style="color: var(--primary); font-size: 1.5rem;"></i>
+                    </div>
+                    <div style="font-size: 2.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">{{ total_predictions }}</div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">Employees analyzed</p>
+                </div>
+
+                <!-- High Risk Employees -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border-left: 4px solid var(--secondary); backdrop-filter: blur(10px);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; margin: 0;">High Risk</p>
+                        </div>
+                        <i class="fas fa-exclamation-circle" style="color: var(--secondary); font-size: 1.5rem;"></i>
+                    </div>
+                    <div style="font-size: 2.25rem; font-weight: 800; color: var(--secondary); margin-bottom: 0.5rem;">{{ high_risk_count }}</div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">Need attention</p>
+                </div>
+
+                <!-- Medium Risk Employees -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border-left: 4px solid #fbbf24; backdrop-filter: blur(10px);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; margin: 0;">Medium Risk</p>
+                        </div>
+                        <i class="fas fa-info-circle" style="color: #fbbf24; font-size: 1.5rem;"></i>
+                    </div>
+                    <div style="font-size: 2.25rem; font-weight: 800; color: #fbbf24; margin-bottom: 0.5rem;">{{ medium_risk_count }}</div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">Monitor these employees</p>
+                </div>
+
+                <!-- Low Risk Employees -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border-left: 4px solid var(--success); backdrop-filter: blur(10px);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                        <div>
+                            <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; margin: 0;">Low Risk</p>
+                        </div>
+                        <i class="fas fa-check-circle" style="color: var(--success); font-size: 1.5rem;"></i>
+                    </div>
+                    <div style="font-size: 2.25rem; font-weight: 800; color: var(--success); margin-bottom: 0.5rem;">{{ low_risk_count }}</div>
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0;">Stable performance</p>
+                </div>
+            </div>
+
+            <!-- Stress Distribution Chart -->
+            <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 2rem; border: 1px solid var(--border-light); margin-bottom: 2rem; backdrop-filter: blur(10px);">
+                <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem;">Stress Level Distribution</h3>
+                <div style="position: relative; height: 300px;">
+                    <canvas id="stressDistributionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Department-wise Risk Analysis -->
+            <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 2rem; border: 1px solid var(--border-light); backdrop-filter: blur(10px);">
+                <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem;">Risk Analysis by Department</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border-active);">
+                                <th style="text-align: left; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Department</th>
+                                <th style="text-align: center; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Total Employees</th>
+                                <th style="text-align: center; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">High Risk</th>
+                                <th style="text-align: center; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Medium Risk</th>
+                                <th style="text-align: center; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Low Risk</th>
+                                <th style="text-align: center; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Risk Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if department_analytics %}
+                                {% for dept in department_analytics %}
+                                <tr style="border-bottom: 1px solid var(--border-light);">
+                                    <td style="padding: 1rem 0.75rem; color: var(--text-primary); font-weight: 600;">{{ dept.name }}</td>
+                                    <td style="padding: 1rem 0.75rem; text-align: center; color: var(--text-secondary);">{{ dept.total }}</td>
+                                    <td style="padding: 1rem 0.75rem; text-align: center;">
+                                        <span style="background: rgba(255, 107, 53, 0.2); color: var(--secondary); padding: 0.35rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600;">{{ dept.high_risk }}</span>
+                                    </td>
+                                    <td style="padding: 1rem 0.75rem; text-align: center;">
+                                        <span style="background: rgba(251, 191, 36, 0.2); color: #fbbf24; padding: 0.35rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600;">{{ dept.medium_risk }}</span>
+                                    </td>
+                                    <td style="padding: 1rem 0.75rem; text-align: center;">
+                                        <span style="background: rgba(16, 185, 129, 0.2); color: var(--success); padding: 0.35rem 0.75rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 600;">{{ dept.low_risk }}</span>
+                                    </td>
+                                    <td style="padding: 1rem 0.75rem; text-align: center;">
+                                        <div style="width: 100%; background: rgba(255, 255, 255, 0.1); border-radius: 9999px; height: 8px; overflow: hidden;">
+                                            <div style="background: linear-gradient(90deg, var(--secondary), #fbbf24, var(--success)); height: 8px; border-radius: 9999px; width: {{ dept.risk_percentage }}%;"></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="6" style="padding: 2rem; text-align: center; color: var(--text-secondary);">No department data available</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXPORT DATA TAB -->
+        <div id="export-data-content" class="content-section">
+            <div class="content-header">
+                <h2>Export Data</h2>
+                <p>Export prediction data and reports in various formats for further analysis.</p>
+            </div>
+
+            <!-- Export Options -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+                <!-- Export All Predictions -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-light); backdrop-filter: blur(10px);">
+                    <div style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="padding: 0.75rem; background: rgba(4, 217, 196, 0.1); border-radius: 0.5rem; color: var(--primary); font-size: 1.25rem;">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.5rem 0;">All Predictions (CSV)</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 1rem 0;">Download all employee stress predictions with detailed metrics.</p>
+                        </div>
+                    </div>
+                    <button style="width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--primary) 0%, #2edcc8 100%); color: var(--bg-dark); border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #04c9b8 0%, #029db2 100%)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 32px rgba(4, 217, 196, 0.3)'" onmouseout="this.style.background='linear-gradient(135deg, var(--primary) 0%, #2edcc8 100%)'; this.style.transform='translateY(0)'; this.style.boxShadow=''" onclick="exportData('csv', 'all')">
+                        <i class="fas fa-download"></i> Download CSV
+                    </button>
+                </div>
+
+                <!-- Export High Risk Employees -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-light); backdrop-filter: blur(10px);">
+                    <div style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="padding: 0.75rem; background: rgba(255, 107, 53, 0.1); border-radius: 0.5rem; color: var(--secondary); font-size: 1.25rem;">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.5rem 0;">High Risk Employees (CSV)</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 1rem 0;">Export only employees flagged as high risk for targeted interventions.</p>
+                        </div>
+                    </div>
+                    <button style="width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #ff5a1f 0%, #ff7a3d 100%)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 32px rgba(255, 107, 53, 0.3)'" onmouseout="this.style.background='linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%)'; this.style.transform='translateY(0)'; this.style.boxShadow=''" onclick="exportData('csv', 'high-risk')">
+                        <i class="fas fa-download"></i> Download CSV
+                    </button>
+                </div>
+
+                <!-- Export Analytics Report -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-light); backdrop-filter: blur(10px);">
+                    <div style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="padding: 0.75rem; background: rgba(4, 217, 196, 0.1); border-radius: 0.5rem; color: var(--primary); font-size: 1.25rem;">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.5rem 0;">Analytics Report (PDF)</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 1rem 0;">Generate comprehensive PDF report with charts and insights.</p>
+                        </div>
+                    </div>
+                    <button style="width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--primary) 0%, #2edcc8 100%); color: var(--bg-dark); border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #04c9b8 0%, #029db2 100%)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 32px rgba(4, 217, 196, 0.3)'" onmouseout="this.style.background='linear-gradient(135deg, var(--primary) 0%, #2edcc8 100%)'; this.style.transform='translateY(0)'; this.style.boxShadow=''" onclick="exportData('pdf', 'analytics')">
+                        <i class="fas fa-download"></i> Download PDF
+                    </button>
+                </div>
+
+                <!-- Export Department Report -->
+                <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 1.5rem; border: 1px solid var(--border-light); backdrop-filter: blur(10px);">
+                    <div style="display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="padding: 0.75rem; background: rgba(255, 107, 53, 0.1); border-radius: 0.5rem; color: var(--secondary); font-size: 1.25rem;">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3 style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin: 0 0 0.5rem 0;">Department Report (Excel)</h3>
+                            <p style="font-size: 0.875rem; color: var(--text-secondary); margin: 0 0 1rem 0;">Department-wise analysis with risk distribution and statistics.</p>
+                        </div>
+                    </div>
+                    <button style="width: 100%; padding: 0.75rem; background: linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #ff5a1f 0%, #ff7a3d 100%)'; this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 32px rgba(255, 107, 53, 0.3)'" onmouseout="this.style.background='linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%)'; this.style.transform='translateY(0)'; this.style.boxShadow=''" onclick="exportData('excel', 'department')">
+                        <i class="fas fa-download"></i> Download Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Export History -->
+            <div style="background: linear-gradient(135deg, rgba(26, 47, 63, 0.6) 0%, rgba(13, 27, 42, 0.6) 100%); border-radius: 1rem; padding: 2rem; border: 1px solid var(--border-light); backdrop-filter: blur(10px); margin-bottom: 2rem;">
+                <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--text-primary); margin-bottom: 1.5rem;">Recent Exports</h3>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border-active);">
+                                <th style="text-align: left; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">File Name</th>
+                                <th style="text-align: left; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Type</th>
+                                <th style="text-align: left; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Date</th>
+                                <th style="text-align: left; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Size</th>
+                                <th style="text-align: center; padding: 0.75rem; color: var(--primary); font-weight: 700; font-size: 0.875rem;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if export_history %}
+                                {% for export in export_history %}
+                                <tr style="border-bottom: 1px solid var(--border-light);">
+                                    <td style="padding: 1rem 0.75rem; color: var(--text-primary); font-weight: 500;">{{ export.filename }}</td>
+                                    <td style="padding: 1rem 0.75rem;">
+                                        <span style="background: rgba(4, 217, 196, 0.1); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 0.25rem; font-size: 0.75rem; font-weight: 700;">{{ export.type }}</span>
+                                    </td>
+                                    <td style="padding: 1rem 0.75rem; color: var(--text-secondary);">{{ export.date }}</td>
+                                    <td style="padding: 1rem 0.75rem; color: var(--text-secondary);">{{ export.size }}</td>
+                                    <td style="padding: 1rem 0.75rem; text-align: center;">
+                                        <button style="padding: 0.35rem 0.75rem; background: linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%); color: white; border: none; border-radius: 0.25rem; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.3s ease;" onmouseover="this.style.background='linear-gradient(135deg, #ff5a1f 0%, #ff7a3d 100%)'; this.style.transform='translateY(-1px)'" onmouseout="this.style.background='linear-gradient(135deg, var(--secondary) 0%, #ff8c42 100%)'; this.style.transform='translateY(0)'" onclick="downloadFile('{{ export.id }}')">
+                                            <i class="fas fa-download"></i> Download
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" style="padding: 2rem; text-align: center; color: var(--text-secondary);">No exports yet. Create your first export above.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Export Settings -->
+            <div style="background: var(--indigo-50); border-radius: 1rem; padding: 2rem; border: 1px solid var(--indigo-200);">
+                <h3 style="font-size: 1.125rem; font-weight: 700; color: var(--indigo-900); margin-bottom: 1.5rem;">
+                    <i class="fas fa-cog"></i> Export Settings
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--indigo-900); margin-bottom: 0.5rem;">Include Employee Names</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;">
+                            <input type="checkbox" checked style="margin-right: 0.5rem; cursor: pointer;">
+                            <span style="color: var(--slate-700);">Yes</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--indigo-900); margin-bottom: 0.5rem;">Include Personal Data</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;">
+                            <input type="checkbox" checked style="margin-right: 0.5rem; cursor: pointer;">
+                            <span style="color: var(--slate-700);">Yes</span>
+                        </label>
+                    </div>
+                    <div>
+                        <label style="display: block; font-weight: 600; color: var(--indigo-900); margin-bottom: 0.5rem;">Include Predictions</label>
+                        <label style="display: flex; align-items: center; cursor: pointer;">
+                            <input type="checkbox" checked style="margin-right: 0.5rem; cursor: pointer;">
+                            <span style="color: var(--slate-700);">Yes</span>
+                        </label>
+                    </div>
+                </div>
+                <button style="margin-top: 1.5rem; padding: 0.75rem 1.5rem; background: var(--indigo-600); color: white; border: none; border-radius: 0.5rem; font-weight: 600; cursor: pointer; transition: background 0.3s ease;" onmouseover="this.style.background='var(--indigo-700)'" onmouseout="this.style.background='var(--indigo-600)'">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+
+<script>
+    function switchTab(tabName, event) {
+        if (event) event.preventDefault();
+        
+        // Hide all sections
+        document.querySelectorAll('.content-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        
+        // Remove active state from all buttons
+        document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Show selected section
+        const selectedContent = document.getElementById(tabName + '-content');
+        if (selectedContent) {
+            selectedContent.classList.add('active');
+        }
+        
+        // Set active button
+        const buttons = document.querySelectorAll('.sidebar-nav-btn');
+        buttons.forEach(btn => {
+            if (btn.textContent.trim().toLowerCase().includes(tabName.toLowerCase())) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    function startTraining() {
+        const progressDiv = document.getElementById('training-progress');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        
+        progressDiv.style.display = 'block';
+        let progress = 0;
+        
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress >= 100) {
+                progress = 100;
+                clearInterval(interval);
+            }
+            progressBar.style.width = progress + '%';
+            progressText.textContent = Math.floor(progress) + '%';
+        }, 300);
+    }
+
+    // Export Data Functions
+    function exportData(format, type) {
+        // Show loading state
+        const button = event.target.closest('button');
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+        button.disabled = true;
+
+        // Determine the endpoint based on format and type
+        let endpoint = '';
+        
+        if (format === 'csv') {
+            if (type === 'all') {
+                endpoint = '/export-csv-all/';
+            } else if (type === 'high-risk') {
+                endpoint = '/export-csv-high-risk/';
+            }
+        } else if (format === 'pdf' && type === 'analytics') {
+            endpoint = '/export-analytics-report/';
+        } else if (format === 'excel' && type === 'department') {
+            endpoint = '/export-results/';
+        }
+
+        if (!endpoint) {
+            showNotification('error', 'Export type not supported yet');
+            button.innerHTML = originalText;
+            button.disabled = false;
+            return;
+        }
+
+        // Fetch the file from backend
+        fetch(endpoint, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Export failed');
+            }
+            return response.blob();
+        })
+        .then(blob => {
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = generateFilename(format, type);
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            
+            button.innerHTML = '<i class="fas fa-check"></i> Export Created!';
+            button.style.background = 'var(--emerald-600)';
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.background = '';
+                button.disabled = false;
+            }, 2000);
+            
+            showNotification('success', 'Export downloaded successfully!');
+        })
+        .catch(error => {
+            console.error('Export error:', error);
+            button.innerHTML = originalText;
+            button.style.background = '';
+            button.disabled = false;
+            showNotification('error', 'Failed to export data. Please try again.');
+        });
+    }
+
+    function generateFilename(format, type) {
+        const date = new Date();
+        const dateStr = date.getFullYear() + '-' + 
+                       (date.getMonth() + 1).toString().padStart(2, '0') + '-' + 
+                       date.getDate().toString().padStart(2, '0');
+        
+        const typeMap = {
+            'all': 'all-predictions',
+            'high-risk': 'high-risk-employees',
+            'analytics': 'analytics-report',
+            'department': 'department-report'
+        };
+        
+        const extensions = {
+            'csv': 'csv',
+            'pdf': 'pdf',
+            'excel': 'xlsx'
+        };
+        
+        return typeMap[type] + '_' + dateStr + '.' + extensions[format];
+    }
+
+    function downloadFile(fileId) {
+        // In a real application, this would fetch the file from the server
+        console.log('Downloading file:', fileId);
+        showNotification('info', 'Download started for file: ' + fileId);
+    }
+
+    function showNotification(type, message) {
+        // Create a simple notification
+        const notification = document.createElement('div');
+        const bgColor = type === 'success' ? 'var(--emerald-600)' : 
+                       type === 'error' ? 'var(--rose-600)' : 
+                       'var(--indigo-600)';
+        
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: ${bgColor};
+            color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            animation: slideIn 0.3s ease-out;
+            font-weight: 500;
+        `;
+        notification.textContent = message;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease-out';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    // Initialize charts when analytics tab is viewed
+    function initializeCharts() {
+        // Check if Chart.js is available
+        if (typeof Chart === 'undefined') {
+            console.log('Chart.js not loaded yet');
+            return;
+        }
+
+        // Stress Distribution Chart
+        const stressCtx = document.getElementById('stressDistributionChart');
+        if (stressCtx && !stressCtx.chartInstance) {
+            stressCtx.chartInstance = new Chart(stressCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+                    datasets: [{
+                        data: [35, 45, 20],
+                        backgroundColor: [
+                            'var(--rose-500)',
+                            'var(--amber-500)',
+                            'var(--emerald-500)'
+                        ],
+                        borderColor: 'white',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { size: 12, weight: 600 },
+                                color: 'var(--slate-700)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Modified switchTab function to initialize charts
+    const originalSwitchTab = switchTab;
+    switchTab = function(tabName, event) {
+        originalSwitchTab(tabName, event);
+        if (tabName === 'analytics') {
+            setTimeout(initializeCharts, 100);
+        }
+    };
+
+    // Add CSS animation for notifications
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

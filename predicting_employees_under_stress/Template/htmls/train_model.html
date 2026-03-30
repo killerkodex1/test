@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Train Model - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>Model Training</h1>
+    <p>Train or retrain the ML models</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2>Upload Training Dataset</h2>
+    <p>Upload a CSV file with employee data to retrain the models.</p>
+    
+    <h3 class="mt-3">Required CSV Format:</h3>
+    <p>Your CSV file should include these columns:</p>
+    <ul>
+        <li>age, gender, education_level, marital_status</li>
+        <li>working_hours, flexible_timings, workload_level</li>
+        <li>performance_rating, years_at_company, training_time</li>
+        <li>companies_worked, monthly_income, salary_hike_percentage</li>
+        <li>work_satisfaction, department, region, recruitment_channel</li>
+        <li><strong>stress_level</strong> (target: 0 for "Low Stress", 1 for "More Stress")</li>
+    </ul>
+    
+    <form method="POST" enctype="multipart/form-data" class="mt-3">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label for="csv_file">Select CSV File</label>
+            <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+        </div>
+        
+        <button type="submit" class="btn btn-success" style="width: 100%; padding: 1rem;">Train Model</button>
+    </form>
+</div>
+
+{% if metrics %}
+<div class="card" style="max-width: 600px; margin: 2rem auto;">
+    <h2>Model Performance Metrics</h2>
+    <table>
+        <tr>
+            <td><strong>Accuracy:</strong></td>
+            <td>{{ metrics.accuracy | floatformat:4 }} ({{ metrics.accuracy | floatformat:0 }}%)</td>
+        </tr>
+        <tr>
+            <td><strong>Precision:</strong></td>
+            <td>{{ metrics.precision | floatformat:4 }}</td>
+        </tr>
+        <tr>
+            <td><strong>Recall:</strong></td>
+            <td>{{ metrics.recall | floatformat:4 }}</td>
+        </tr>
+        <tr>
+            <td><strong>F1 Score:</strong></td>
+            <td>{{ metrics.f1_score | floatformat:4 }}</td>
+        </tr>
+    </table>
+    <p class="mt-2 text-center">✓ Models trained and saved successfully!</p>
+</div>
+{% endif %}
+{% endblock %}
